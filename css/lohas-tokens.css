@@ -17,6 +17,13 @@
   --lohas-light: #CDBEA2;  /* 淡棕:虛線框、次要裝飾 */
   --lohas-bd: #E8DED1;  /* 所有邊框、分隔線 */
 
+  /* === LOGO 標準色(PANTONE,出自《Lohas_品牌識別手冊》第 8 頁) === */
+  --logo-dark: #50422D;  /* PANTONE 7554 XGC・CMYK 0/33/87/68・RGB 80/66/45(與 lohas-brand 同值) */
+  --logo-bronze: #8B6F4E;  /* PANTONE 874 C・CMYK 0/30/52/50・RGB 139/111/78。白底對比 4.7,可當內文字色 */
+  --logo-sand: #CDBEA2;  /* PANTONE 13-3 C・CMYK 21/22/33/0・RGB 205/190/162(與 lohas-light 同值)。白底對比 1.8,不可當文字 */
+  --logo-olive: #878E42;  /* PANTONE 165-6 C・CMYK 18/0/78/39・RGB 135/142/66。白底對比 3.5:只用在圖示、邊框、18px 以上大字 */
+  --logo-lime: #AFC749;  /* PANTONE 3507 UP・CMYK 36/0/88/0・RGB 175/199/73。白底對比 1.9:只能當色塊、裝飾,不可當文字或白底上的細線;上面放字用 lohas-brand(5.1)或 text-main(7.5) */
+
   /* === 底色 === */
   --bg-warm: #F9F8F6;  /* 區塊底色 */
   --bg-soft: #F4F1EC;  /* 卡片內底、hover 底 */

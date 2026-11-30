@@ -7,6 +7,20 @@
 
 說明頁:https://www.lohasglasses.com/design/
 
+## v1.2.0(2026-11-30)
+
+只新增,既有 92 個 token 的值都沒變,已引用 v1 的平台不必做任何事。新增 5 個(共 97 個):
+
+- **LOGO 標準色** `logo-dark` / `logo-bronze` / `logo-sand` / `logo-olive` / `logo-lime`,
+  出自《Lohas_品牌識別手冊》第 8 頁的 PANTONE 色票(7554 XGC / 874 C / 13-3 C / 165-6 C / 3507 UP),
+  說明欄附 CMYK 與 RGB,給印刷、包裝、App 圖示對色用。
+  `logo-dark` 與 `lohas-brand`、`logo-sand` 與 `lohas-light` 同值 —— 介面照舊用 `lohas-*`,
+  要「對 LOGO 的色」時才用 `logo-*`。
+- `logo-olive` 白底對比只有 3.5,只能用在圖示、邊框、18px 以上的大字。
+- `logo-lime` 白底對比只有 1.9,只能當色塊、裝飾;上面放字用 `lohas-brand`(5.1)或 `text-main`(7.5)。
+- 原稿勘誤(以手冊為準):`LOHAS_LOGO.ai` 色票把 7554 XGC 寫成 754 XGC,3507 UP 的 RGB / Web 誤抄成 165-6 C 的值;
+  手冊本身 13-3 C 的 RGB 寫成 205,190,78,依 Web 值 #CDBEA2 應為 205,190,162。
+
 ## v1.1.0(2026-11-24)
 
 只新增,既有 76 個 token 的值都沒變,已引用 v1 的平台不必做任何事。新增 16 個(共 92 個),

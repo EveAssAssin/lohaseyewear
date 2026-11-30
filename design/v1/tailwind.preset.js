@@ -1,4 +1,4 @@
-// LOHAS 樂活眼鏡 design tokens v1.1.0(2026-11-24)
+// LOHAS 樂活眼鏡 design tokens v1.2.0(2026-11-30)
 // 由 design/build.mjs 從 design/tokens.json 產生,不要手改。說明:https://www.lohasglasses.com/design/
 // 用法:tailwind.config.js 裡 presets: [require('./tailwind.preset.js')]
 module.exports = {
@@ -9,6 +9,11 @@ module.exports = {
         "lohas-hover": "#765F4A",
         "lohas-light": "#CDBEA2",
         "lohas-bd": "#E8DED1",
+        "logo-dark": "#50422D",
+        "logo-bronze": "#8B6F4E",
+        "logo-sand": "#CDBEA2",
+        "logo-olive": "#878E42",
+        "logo-lime": "#AFC749",
         "bg-warm": "#F9F8F6",
         "bg-soft": "#F4F1EC",
         "bg-cream": "#FAF7F2",

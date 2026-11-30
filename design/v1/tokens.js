@@ -1,4 +1,4 @@
-// LOHAS 樂活眼鏡 design tokens v1.1.0(2026-11-24)
+// LOHAS 樂活眼鏡 design tokens v1.2.0(2026-11-30)
 // 由 design/build.mjs 從 design/tokens.json 產生,不要手改。說明:https://www.lohasglasses.com/design/
 
 /** 扁平版:key 與 CSS 變數同名(不含 --) */
@@ -7,6 +7,11 @@ export const tokens = {
   "lohas-hover": "#765F4A",
   "lohas-light": "#CDBEA2",
   "lohas-bd": "#E8DED1",
+  "logo-dark": "#50422D",
+  "logo-bronze": "#8B6F4E",
+  "logo-sand": "#CDBEA2",
+  "logo-olive": "#878E42",
+  "logo-lime": "#AFC749",
   "bg-warm": "#F9F8F6",
   "bg-soft": "#F4F1EC",
   "bg-cream": "#FAF7F2",
@@ -103,6 +108,11 @@ export const t = {
   "lohasHover": "#765F4A",
   "lohasLight": "#CDBEA2",
   "lohasBd": "#E8DED1",
+  "logoDark": "#50422D",
+  "logoBronze": "#8B6F4E",
+  "logoSand": "#CDBEA2",
+  "logoOlive": "#878E42",
+  "logoLime": "#AFC749",
   "bgWarm": "#F9F8F6",
   "bgSoft": "#F4F1EC",
   "bgCream": "#FAF7F2",
@@ -194,5 +204,5 @@ export const t = {
 };
 
 export const breakpoints = {"mobile":480,"tablet":768,"laptop":1024};
-export const version = "1.1.0";
+export const version = "1.2.0";
 export default tokens;
