@@ -1205,7 +1205,10 @@
       });
     }
     if (el.uploadBtn) el.uploadBtn.addEventListener('click', openUpload);
-    document.addEventListener('lohas:design-upload-success', onUploaded);
+    /* ⚠ 一定要掛在 window。upload-design.js 是 window.dispatchEvent,
+       window 上的事件不會往下傳到 document —— 2026-09-20 ~ 12-01 掛在 document,
+       眼鏡盒與付費眼鏡布的「上傳圖」傳完什麼都沒發生,也沒有任何錯誤訊息。 */
+    window.addEventListener('lohas:design-upload-success', onUploaded);
   }
 
   /* 範圍框的位置:畫面上的 .cs-plate 與合成圖用的 PLATE 一起設,兩邊永遠同一組數字。 */
