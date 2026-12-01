@@ -99,6 +99,7 @@ env 優先 —— Secret 一旦被設定,`FALLBACK_*` 就再也沒有作用,
 | `cloth-admin` | 官網自己的資料表 | 不需金鑰;另有 `FALLBACK_LAB_KEY`(製作端簡易頁的通行碼) |
 | `cloth-feed` | 供 App 抓眼鏡布紀錄 | `FALLBACK_APP_KEY` ＋ `FALLBACK_APP_KEY_OLD`(輪替用),與製作端那把**分開** |
 | `bday-wall` | 主後端**正式站** | `SITE_API_KEY`(**無 FALLBACK**,只讀 Secret) |
+| `ps-banner` | 被發文工作室後端呼叫,寫 `banners`(只寫首頁主打 `home_main`) | `PS_BANNER_KEY` / `FALLBACK_PS_BANNER_KEY`,由我方產生;**同一把**放發文工作室 Render 的 `SITE_BANNER_KEY` |
 
 ⚠ **吃 `SITE_API_KEY` 的是六支:`coupon-list`、`coupon-lock`、
 `member-auth`、`gift`、`bday-wall`、`cloth`。** 這張表漏過兩次 ——
