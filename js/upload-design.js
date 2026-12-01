@@ -129,10 +129,30 @@
     selectedCategory: '',
     selectedTags:   [],
     submitting:     false,
+    share:          false,   // 不送審模式下,客人勾了「也分享到刻圖市集」
   };
 
   // ===== DOM refs (在 init 時抓) =====
   var modal, els = {};
+
+  /* 「也分享到刻圖市集」(2026-12-01)。
+     -------------------------------------------------------------
+     只在不送審模式(眼鏡布 / 眼鏡盒的「上傳圖」)出現。
+     預設【不勾】:客人上傳的多半是自己的照片,沒問過就公開是不行的。
+     勾了才走一般投稿(每日上限、簽著作權聲明、design 的 submit),
+     之後才會出現在刻圖市集的「最新刻圖」。
+
+     兩個模式(設計師 / 快速)各放一份,用 data-share 一起同步 ——
+     只放一份的話,走另一條路的人看不到。 */
+  var SHARE_HTML =
+    '<label class="dum-share" hidden>' +
+      '<input type="checkbox" data-share>' +
+      '<span><b>也分享到刻圖市集</b>' +
+      '<small>勾選後要簽署著作權聲明,簽完會公開在刻圖市集,其他人也能拿去刻。' +
+      '不勾的話只用在你自己的作品上,不會公開。</small></span>' +
+    '</label>';
+  var FLOW_MARKET  = '送出時簽署著作權聲明,簽完<b>立即上架</b>創作者市集。';
+  var FLOW_PRIVATE = '圖只用在你這次的作品上,<b>不會公開</b>,也不用簽著作權聲明。';
 
 
   // ===== 入口:首次呼叫時 inject modal HTML + 綁事件 =====
@@ -325,6 +345,7 @@
               '</div>',
             '</div>',
             // 審核流程 (含分潤說明)
+            SHARE_HTML,
             '<div class="dum-flow-info">',
               '<div class="dum-flow-label">上 架 流 程</div>',
               '<div class="dum-flow-desc">送出時簽署著作權聲明,簽完<b>立即上架</b>創作者市集。</div>',
@@ -433,6 +454,7 @@
             '</div>',
           '</div>',
 
+          SHARE_HTML,
           '<div class="dum-flow-info">',
             '<div class="dum-flow-label">上 架 流 程</div>',
             '<div class="dum-flow-desc">送出時簽署著作權聲明,簽完<b>立即上架</b>創作者市集。</div>',
@@ -718,6 +740,14 @@
     // 第三步送出
     var submit2 = modal.querySelector('#dumSubmit2');
     if(submit2) submit2.addEventListener('click', submitDesigner);
+
+    // 「也分享到刻圖市集」:兩份勾選框同步,說明文字跟著換
+    modal.querySelectorAll('[data-share]').forEach(function(cb){
+      cb.addEventListener('change', function(){
+        state.share = cb.checked;
+        syncShareUI();
+      });
+    });
   }
 
   function switchMode(mode){
@@ -2278,6 +2308,11 @@
     var sb = window.LohasSupabase?.getClient?.();
     if(!sb) return showError('Supabase 沒準備好,請稍候');
 
+    /* 這一次要不要進刻圖市集:一般上傳一定要;不送審模式只有勾了分享才要。
+       ⚠ 下面每一處原本判斷 state.noReview 的地方都改看這個 ——
+         只改一處的話,會出現「勾了分享卻沒簽聲明」或「簽了聲明卻沒進市集」。 */
+    var toMarket = !state.noReview || state.share;
+
     // === 每日上傳上限:一般會員每日最多 3 件,管理者不受限 ===
     // 只在「新上傳」檢查(編輯/重新送審不算新增,不受限)
     if(!state.editId){
@@ -2310,9 +2345,9 @@
     }
 
     /* 著作權聲明與簽名(2026-10-16):送審 / 重新送審才要。
-       客製頁的「上傳圖」(noReview)不進市集、不送審,不用簽。 */
+       客製頁的「上傳圖」(noReview)不進市集、不送審,不用簽 —— 除非勾了分享。 */
     var agreement = null;
-    if(!state.noReview){
+    if(toMarket){
       agreement = await openAgreement(member);
       if(!agreement) return;   // 取消 = 什麼都不送
     }
@@ -2362,7 +2397,7 @@
          篩它 —— 多一種值就多三個地方要記得排除。
 
          回傳的物件標了 __noReview,呼叫端據此知道沒有 design_id。 */
-      if(state.noReview){
+      if(!toMarket){
         /* ⚠ 順序不能顛倒。closeModal() 有「上傳中不准關」的擋門
            (state.submitting),成功時那個旗標還是 true ——
            先關再清的話彈窗會留在畫面上不動。 */
@@ -2438,6 +2473,27 @@
       /* 伺服器回 listed:true = 已上架;false = 留在待審核
          (ERP 建檔失敗,或這件之前被駁回過 —— 那兩種要人工看過)。 */
       var listed = !!(fnJson.data && fnJson.data.listed);
+
+      /* 眼鏡布 / 眼鏡盒勾了分享:市集那邊已經送出,但給呼叫端的通知
+         【照舊是不送審的格式】(__noReview、沒有 design_id)。
+         客人做的是自己的布 / 盒子,訂單上記成「自己上傳」才對;
+         而且作品可能還在待審核(listed:false),拿它的 id 當市集刻圖不合適。 */
+      if(state.noReview){
+        toast(listed ? '已上傳,也分享到刻圖市集了'
+                     : '已上傳;分享到刻圖市集的部分,將由專人確認後上架');
+        window.dispatchEvent(new CustomEvent('lohas:design-upload-success', {
+          detail: {
+            __noReview:    true,
+            __shared:      true,
+            name:          name,
+            image_url:     pngUrl || null,
+            image_url_png: pngUrl || null,
+            image_url_svg: svgUrl || null,
+          }
+        }));
+        return;
+      }
+
       toast(listed ? (state.editId ? '已更新並上架創作者市集' : '已上架創作者市集!')
                    : '已送出,將由專人確認後上架');
       // 通知 member-portal 重整列表
@@ -2491,6 +2547,7 @@
        送出鈕的字也要跟著換 —— 寫「送出審核」卻不送審,
        客人會一直在等一個永遠不會來的通知。 */
     state.noReview = !!(opt && opt.noReview);
+    syncShareUI();
     await renderCategories();
     els.title.textContent = '新增刻圖設計';
     /* 兩個模式各有一顆送出鈕(#dumSubmit 設計師、#dumSubmit2 快速),
@@ -2601,6 +2658,19 @@
   }
 
 
+  /* 勾選框、說明文字照目前的模式與勾選狀態擺好。
+     一般上傳(市集)時勾選框藏起來、說明維持「簽完立即上架」。 */
+  function syncShareUI(){
+    if(!modal) return;
+    var showBox = !!state.noReview;
+    var market  = !state.noReview || state.share;
+    modal.querySelectorAll('.dum-share').forEach(function(el){ el.hidden = !showBox; });
+    modal.querySelectorAll('[data-share]').forEach(function(cb){ cb.checked = !!state.share; });
+    modal.querySelectorAll('.dum-flow-desc').forEach(function(el){
+      el.innerHTML = market ? FLOW_MARKET : FLOW_PRIVATE;
+    });
+  }
+
   function resetForm(){
     state.file = null;
     if(state.previewUrl){ URL.revokeObjectURL(state.previewUrl); state.previewUrl = null; }
@@ -2610,6 +2680,8 @@
     state.selectedCategory = '';
     state.selectedTags = [];
     state.submitting = false;
+    state.share = false;   // 每次重開都回到「不分享」,上一次的勾選不能帶過來
+    syncShareUI();
 
     if(els.name)   els.name.value = '';
     if(els.slogan) els.slogan.value = '';

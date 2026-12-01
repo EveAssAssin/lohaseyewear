@@ -3401,23 +3401,29 @@
     const cfg = BANNER_POSITIONS[BannerState.currentPos];
     const list = BannerState.list;
 
-    const addBtn = `<button type="button" class="action-btn-solid" id="bannerAddBtn" style="margin-top:14px">
-        <i class="fa-solid fa-plus"></i>新增 Banner
-      </button>`;
-
     // 單張位置:已有 1 張時不再顯示「新增」——
     // 例外(2026-10-22):現有的都設了排程,就可以再加一張,用來預排下一檔
     // (前台單張位置取「時間內、排序最前」的那一張)
     const showAdd = cfg.multi || list.length === 0 ||
       list.every(b => b.start_at || b.end_at);
 
+    /* 新增鈕在頁首右上(admin-portal.html 的 #bannerAddBtn),
+       不在 wrap 裡,所以點擊不走下面 wrap 的事件委派,在這裡另外綁一次。 */
+    const addBtn = document.getElementById('bannerAddBtn');
+    if (addBtn) {
+      addBtn.style.display = showAdd ? '' : 'none';
+      if (!addBtn.dataset.bound) {
+        addBtn.dataset.bound = '1';
+        addBtn.addEventListener('click', () => openBannerEdit(null));
+      }
+    }
+
     if (list.length === 0) {
       wrap.innerHTML = `
         <div style="background:#FAF7F2;border:1px dashed #C9B98C;border-radius:10px;padding:40px 20px;text-align:center;color:var(--lohas-mute)">
           <i class="fa-regular fa-image" style="font-size:36px;opacity:0.4;display:block;margin-bottom:14px"></i>
           <p style="font-size:13px;letter-spacing:0.5px;margin:0 0 8px">尚未設定「${cfg.label}」Banner</p>
-          <p style="font-size:11px;color:var(--lohas-mute);margin:0 0 14px">${cfg.size}</p>
-          ${showAdd ? addBtn : ''}
+          <p style="font-size:11px;color:var(--lohas-mute);margin:0">${cfg.size} · 按右上「新增 Banner」</p>
         </div>`;
     } else {
       const cards = list.map(b => {
@@ -3462,19 +3468,13 @@
           </div>`;
       }).join('');
 
-      wrap.innerHTML = cards + (showAdd ? addBtn : '');
+      wrap.innerHTML = cards;
     }
 
     // event delegation: 綁在 wrap 上,只綁一次
     if (!wrap.dataset.delegationBound) {
       wrap.dataset.delegationBound = '1';
       wrap.addEventListener('click', (e) => {
-        const addEl = e.target.closest('#bannerAddBtn');
-        if (addEl) {
-          console.log('[Banner] add clicked');
-          openBannerEdit(null);
-          return;
-        }
         const editEl = e.target.closest('[data-banner-edit-id]');
         if (editEl) {
           console.log('[Banner] edit clicked', editEl.dataset.bannerEditId);

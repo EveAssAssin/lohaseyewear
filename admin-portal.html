@@ -911,6 +911,13 @@
           <h1 class="page-title">首頁與分頁 Banner</h1>
           <div class="page-sub">管理 5 個 banner 位置 · 首頁主打可多張輪播,其他單張</div>
         </div>
+        <!-- 新增鈕放右上(2026-12-01):原本接在列表最後面,張數一多就要捲到底才按得到。
+             顯示與否由 renderBannerList() 依位置決定(單張位置已有一張時藏起來)。 -->
+        <div class="adu-gap-8 adu-ai-c adu-ml-auto" style="display:flex">
+          <button class="action-btn-solid" id="bannerAddBtn" type="button" style="display:none">
+            <i class="fa-solid fa-plus"></i>新增 Banner
+          </button>
+        </div>
       </div>
 
       <!-- 5 個位置 tab -->
@@ -2231,12 +2238,12 @@
        它只在被呼叫時才注入自己的 modal。 -->
 <script src="js/potrace-loader.js?v=20260903-native"></script>
 <script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.min.js"></script>
-<script src="js/upload-design.js?v=20261019-autolist"></script>
+<script src="js/upload-design.js?v=20261201-share"></script>
 
 <!-- 後台主邏輯 -->
 <!-- 提示/確認框(取代原生 alert/confirm/prompt),必須在 admin-portal*.js 之前載入 -->
 <script src="js/lohas-ui.js?v=20261123-uifile"></script>
-<script src="js/admin-portal.js?v=20261123-ui"></script>
+<script src="js/admin-portal.js?v=20261201-banneradd"></script>
 <script src="js/admin-portal-footer.js?v=20261123-ui"></script>
 <script src="js/admin-portal-pegavision.js?v=20261123-ui"></script>
 <script src="js/admin-portal-cloth-share.js?v=20261123-ui"></script>
