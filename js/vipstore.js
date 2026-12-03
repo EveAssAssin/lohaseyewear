@@ -800,7 +800,7 @@
       const storeCount = (u.boundStores || []).length;
       storeLine = `<span class="vs-place-access vs-place-access--stores"><i class="fa-solid fa-store"></i> ${storeCount} 間合作門市</span>`;
     } else if (accessType === "employee") {
-      storeLine = `<span class="vs-place-access vs-place-access--employee"><i class="fa-solid fa-id-badge"></i> 員工專屬・需綁定</span>`;
+      storeLine = `<span class="vs-place-access vs-place-access--employee"><i class="fa-solid fa-id-badge"></i> 員工專屬・需認證</span>`;
     } else {
       storeLine = `<span class="vs-place-access vs-place-access--universal"><i class="fa-solid fa-globe"></i> 全門市通用</span>`;
     }
@@ -1010,13 +1010,13 @@
             <i class="fa-solid fa-id-badge"></i>
             <div>
               <p class="vs-detail-employee-title">員工專屬優惠</p>
-              <p class="vs-detail-employee-sub">需先完成身份綁定才能享優惠</p>
+              <p class="vs-detail-employee-sub">需先完成「我的公司有特約」認證才能享優惠</p>
             </div>
           </div>
           <ol class="vs-detail-employee-steps">
             <li>跟貴單位索取「特約廠商代碼」</li>
             <li>完成 LOHAS APP 註冊,取得「會員編號」</li>
-            <li>到下方連結完成綁定</li>
+            <li>按下方「我的公司有特約」完成認證</li>
             <li>到任一 LOHAS 門市,告知會員編號即可享優惠</li>
           </ol>
         </div>
@@ -1059,7 +1059,7 @@
             <a class="vs-detail-btn vs-detail-btn--solid"
               href="${APPROVAL_URL}" target="_blank" rel="noopener noreferrer">
               <i class="fa-solid fa-id-badge"></i>
-              立即綁定身份
+              我的公司有特約
             </a>
           ` : ""}
           <a class="vs-detail-btn vs-detail-btn--ghost" data-line-cta

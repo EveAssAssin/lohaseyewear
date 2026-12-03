@@ -29,7 +29,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="css/lohas-tokens.css?v=20260520-1500">
   <link rel="stylesheet" href="css/lohas-base.css?v=20260520-1500">
   <link rel="stylesheet" href="css/lohas-components.css?v=20260520-1500">
-  <link rel="stylesheet" href="css/vipstore.css?v=20260520-1500">
+  <link rel="stylesheet" href="css/vipstore.css?v=20261203-empcta">
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
@@ -106,6 +106,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <!-- ========= View 1: Browse (列表瀏覽,預設) ========= -->
       <section class="vs-browse" id="vs-browse">
+
+        <!-- ========= 「我的公司有特約」CTA (2026-12-03)：導到主後端的「特約廠商人員申請」頁 =========
+             放在列表最上面、不放進 .vs-browse-inner —— 那一塊會被 vipstore.js 整個重畫 -->
+        <div class="vs-emp-cta-wrap">
+          <div class="vs-emp-cta">
+            <div class="vs-emp-cta-ic"><i class="fa-solid fa-id-badge"></i></div>
+            <div class="vs-emp-cta-txt">
+              <span class="vs-emp-cta-eb">FOR EMPLOYEES</span>
+              <h2 class="vs-emp-cta-title">你的公司、學校有和樂活特約嗎？</h2>
+              <p class="vs-emp-cta-desc">輸入會員編號與特約廠商代碼完成認證，就能使用員工專屬優惠。</p>
+            </div>
+            <a class="vs-emp-cta-btn"
+               href="https://lohas.realtime.tw/Approval"
+               target="_blank"
+               rel="noopener noreferrer">
+              我的公司有特約
+              <i class="fa-solid fa-arrow-right-long"></i>
+            </a>
+          </div>
+        </div>
+
         <div class="vs-browse-inner">
           <div class="vs-browse-loading vs-loading">載入中…</div>
           <!-- 類別 section 由 JS render -->
@@ -241,7 +262,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="js/store-data.js?v=20261021-dadun"></script>
 
 <!-- 頁面邏輯 -->
-<script src="js/vipstore.js?v=20260520-1500"></script>
+<script src="js/vipstore.js?v=20261203-empcta"></script>
 
 <!-- 管理員工具:API mode 切換器 (URL 加 ?lohas-debug 或按 Ctrl+Shift+M 顯示) -->
 <script src="js/api-mode-switch.js?v=20260520-1500"></script>

@@ -1201,6 +1201,106 @@
 
 
 /* =============================================
+   「我的公司有特約」CTA (2026-12-03,列表最上面)
+   連到主後端 /Approval(特約廠商人員申請)
+   ============================================= */
+.vs-emp-cta-wrap {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 28px 32px 0;
+}
+.vs-emp-cta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: var(--bg-warm);
+  border: 1px solid var(--lohas-bd);
+  border-radius: var(--r-lg);
+  padding: 22px 28px;
+}
+.vs-emp-cta-ic {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--lohas-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+.vs-emp-cta-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.vs-emp-cta-eb {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.vs-emp-cta-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 4px;
+  letter-spacing: 0.3px;
+}
+.vs-emp-cta-desc {
+  font-size: 14px;
+  color: var(--text-sub);
+  margin: 0;
+  line-height: 1.7;
+}
+.vs-emp-cta-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--lohas-brand);
+  color: #fff;
+  border: 1px solid var(--lohas-brand);
+  border-radius: var(--r-pill);
+  padding: 14px 28px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.vs-emp-cta-btn:hover {
+  background: var(--lohas-hover);
+  border-color: var(--lohas-hover);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.vs-emp-cta-btn i { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .vs-emp-cta-wrap { padding: 20px 16px 0; }
+  .vs-emp-cta {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px;
+  }
+  .vs-emp-cta-ic { flex-basis: 44px; width: 44px; height: 44px; font-size: 18px; }
+  .vs-emp-cta-txt { flex: 1 1 0; }
+  .vs-emp-cta-title { font-size: 16px; }
+  .vs-emp-cta-desc { font-size: 13px; }
+  .vs-emp-cta-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 13px 20px;
+    font-size: 13px;
+  }
+}
+
+
+/* =============================================
    浮動快速導引按鈕 (滾動 240px 後浮現)
    參考 market.html 同類元件,改用 vs- namespace
    ============================================= */
