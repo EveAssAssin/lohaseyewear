@@ -25,9 +25,25 @@
   }
   const { post, aesEncrypt } = core;
 
-  /* ===== 6. 取得全部店家及底下人員 ===== */
+  /* ===== 6. 取得全部店家及底下人員 =====
+     2026-12-03 Louis：門市主檔改讀我們自己的資料（人資系統「🏬 門市資料」維護，形狀跟左手 getstoredatas 一樣）；
+     人資讀不到才退回左手（經 BFF）。 */
+  const HR_STORES_URL = "https://lohas-payroll.onrender.com/api/pub/stores";
+  let hrStoresP = null;
   async function getAllStores() {
-    return post("map", { method: "getstoredatas" });
+    if (!hrStoresP) {
+      hrStoresP = (async () => {
+        const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const t = ctl ? setTimeout(() => ctl.abort(), 8000) : null;
+        try {
+          const r = await fetch(HR_STORES_URL, ctl ? { signal: ctl.signal } : undefined);
+          const j = await r.json();
+          if (j && j.success && Array.isArray(j.data) && j.data.length) return j.data;
+          throw new Error("empty");
+        } finally { if (t) clearTimeout(t); }
+      })().catch((e) => { console.warn("[LohasApi.store] 人資門市讀不到，改讀左手", e && e.message); hrStoresP = null; return post("map", { method: "getstoredatas" }); });
+    }
+    return hrStoresP;
   }
 
   /* ===== 7. 取得人員詳細資料（含評價列表） =====
