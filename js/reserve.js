@@ -4,7 +4,7 @@
    流程：
      商城 /reserve 302 → reserve.html?from=cart&name&phone&cartType&cartPaymentMethod
      → 本檔擷取參數存 sessionStorage、清掉網址
-     → 抓全部門市（getstoredatas，內含每店顧問）
+     → 抓全部門市（getstoredatas）；顧問改用自建預約系統可預約人員（2026-12-03，useBookingStaff）
      → 彈出 booking modal 的「先選門市 → 再選顧問」流程
      → 選完顧問 → modal 內 postBackToMall() 加密門市/顧問 → form POST 回商城
    注意：時段不在這裡選，回到商城那頁選（方向 B）。
@@ -77,6 +77,42 @@
     card.appendChild(box);
   }
 
+  /* 每家店的顧問＝自建預約系統「可預約人員」（market /api/booking/public/staff-all）。
+     左手有同一位（同 erpid）就沿用左手的照片／介紹；左手沒有的（新到任）補一筆。
+     自建預約讀不到 → 退回左手名單（照舊能選，不卡住客人）。 */
+  var BK_API = window.LOHAS_BK_API || "https://market-backend-0544.onrender.com/api/booking/public";
+  async function useBookingStaff(stores) {
+    var list;
+    try {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var tm = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
+      var r = await fetch(BK_API + "/staff-all", ctl ? { signal: ctl.signal } : {});
+      if (tm) clearTimeout(tm);
+      var j = await r.json();
+      if (!r.ok || !j || j.success === false || !Array.isArray(j.data)) throw new Error((j && j.message) || ("HTTP " + r.status));
+      list = j.data;
+    } catch (e) {
+      console.warn("[reserve] 讀不到自建預約人員，改用左手名單", e);
+      return;
+    }
+    var byStore = {};
+    list.forEach(function (p) { if (p && p.erp) (byStore[String(p.store_erpid)] = byStore[String(p.store_erpid)] || []).push(p); });
+    stores.forEach(function (s) {
+      var old = s.employees || [];
+      var mine = byStore[String(s.erpid)] || [];
+      if (!mine.length) return;   /* 自建預約沒開這家（例如愛民大墩）→ 照舊用左手名單，不讓這家突然沒有顧問 */
+      var emps = mine.map(function (p) {
+        var hit = old.find(function (e) { return e && String(e.erpid) === String(p.erp); });
+        if (hit) return Object.assign({}, hit, { isLeave: false, isFreeze: false, isUnspecify: false });
+        return { id: null, erpid: String(p.erp), name: p.name || "", role: "", jobtitle: "", introduction: "", photos: [], honor: "", honors: [],
+          isFreeze: false, isLeave: false, isUnspecify: false, _bk: true };
+      });
+      /* 「不指定」虛擬顧問照留（流程裡會自己濾掉，留著給需要的地方） */
+      old.forEach(function (e) { if (e && e.isUnspecify) emps.push(e); });
+      s.employees = emps;
+    });
+  }
+
   /* 開 modal,綁定 onClose:使用者沒完成就關 → 顯示出路 */
   function openModal(stores) {
     var modal = window.LohasBookingModal;
@@ -123,6 +159,9 @@
         setStatus("目前無法載入門市", "請稍後再試，或直接致電門市預約。", true);
         return;
       }
+
+      /* 顧問名單改用樂活自建預約系統（2026-12-03 Louis：左手預約系統已不用；左手名單會漏掉新到任的人，例如文化店店長） */
+      await useBookingStaff(stores);
 
       setStatus("請選擇取貨門市", "在彈出的視窗中挑選門市與銷售顧問");
       openModal(stores);
