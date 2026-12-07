@@ -188,9 +188,11 @@
            (客製中心的「我的客製作品」要兩種都顯示),但這一頁的標題是
            「我的客製眼鏡布」—— 盒子出現在這裡,客人會以為系統把他的
            盒子當成了眼鏡布。
-           ⚠ 舊資料沒有 product 欄位時當眼鏡布(它們本來就是)。 */
+           ⚠ 舊資料沒有 product 欄位時當眼鏡布(它們本來就是)。
+           客人自己撤回的也不列(2026-12-07):撤回後重送的客人看到舊圖還在,
+           以為重送沒成功、跑去問客服。撤回的那筆不會製作,列出來只會誤導。 */
         var items = ((j.data && j.data.items) || []).filter(function (x) {
-          return (x.product || 'cloth') === 'cloth';
+          return (x.product || 'cloth') === 'cloth' && x.status !== 'withdrawn';
         });
         byId = {};
         items.forEach(function (x) { byId[String(x.id)] = x; });

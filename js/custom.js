@@ -126,7 +126,11 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (String(j.code) !== '200') throw new Error(j.message || '讀取失敗');
-        var items = (j.data && j.data.items) || [];
+        /* 客人自己撤回的不列(2026-12-07,與 cloth-mine.js 一致):
+           撤回後重送的人看到舊圖還在,會以為重送沒成功。 */
+        var items = ((j.data && j.data.items) || []).filter(function (x) {
+          return x.status !== 'withdrawn';
+        });
         if (!items.length) {
           /* 真的一件都沒有。這裡可以講「還沒有」,因為我們確定他登入了。 */
           show('<p class="cc-mine-empty">你還沒有客製作品。上面挑一個開始做吧。</p>');
