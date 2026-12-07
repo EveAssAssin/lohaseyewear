@@ -268,8 +268,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <i class="fa-solid fa-circle-exclamation"></i>
         <div>
           <b>領取前要先分享作品</b>
-          <span>這是免費服務，取貨時需出示你在樂活 THREADS 活動貼文下的留言（附上作品、帶 #樂活眼鏡）。
-            不熟悉操作也沒關係，<button type="button" class="cl-campaign-more" id="clCampaignMore">看說明</button></span>
+          <!-- 原本句尾有「不熟悉操作也沒關係，看說明」打開活動辦法彈窗;
+               2026-12-07 彈窗已刪(內容會隨時更新,先不放),按鈕一起拿掉 -->
+          <span>這是免費服務，取貨時需出示你在樂活 THREADS 活動貼文下的留言（附上作品、帶 #樂活眼鏡）。</span>
         </div>
       </div>
 
@@ -305,11 +306,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <span class="cl-step-n">2</span>
               <div><b>取貨時出示這則留言，才能領取眼鏡布</b></div>
             </li>
-            <li>
-              <span class="cl-step-n">3</span>
-              <div>每月底愛心數最高的一位，送<b>日本來回機票一張</b>
-                <em><button type="button" class="cl-linklike" id="clRulesBtn">活動辦法</button></em></div>
-            </li>
+            <!-- 第 3 點「每月底愛心數最高送日本來回機票」2026-12-07 拿掉(活動內容會隨時更新) -->
           </ol>
 
           <p class="cl-modal-alt">
@@ -366,27 +363,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
 
-      <!-- 活動辦法(從彈窗或事前告知打開) -->
-      <div class="cl-modal" id="clRulesModal" hidden>
-        <div class="cl-modal-box" role="dialog" aria-modal="true" aria-labelledby="clRulesTitle">
-          <button type="button" class="cl-modal-x" id="clRulesX" aria-label="關閉">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-          <h3 class="cl-modal-title" id="clRulesTitle">分享活動辦法</h3>
-          <ul class="cl-rules">
-            <li><b>取貨條件</b>：取貨時出示你在樂活 THREADS 活動貼文下的留言（附作品圖、帶 <b>#樂活眼鏡</b>）。</li>
-            <li><b>作品展示</b>：送出製作即同意作品成品圖展示於本站分享牆。姓名只顯示第一個字，其餘以 * 代替（例：王＊＊）。</li>
-            <li><b>抽獎期間</b>：每月 1 日 00:00 至當月最後一日 23:59（台北時間）。</li>
-            <li><b>計算方式</b>：以次月 1 日 12:00 的愛心數為準，留言或貼文須為公開可見。同一人多則，取愛心數最高的一則。</li>
-            <li><b>獎項</b>：每月 1 名，日本來回經濟艙機票一張（含稅，出發地台灣）。航點與效期以實際開票為準，不含住宿及其他費用，不得折現或轉讓。</li>
-            <li><b>平手</b>：以貼文時間較早者優先。</li>
-            <li><b>兌獎</b>：得獎人須提供身分證資料以辦理所得申報；經通知後 7 日內未回覆視同放棄。</li>
-          </ul>
-          <div class="cl-modal-btns">
-            <button type="button" class="cl-modal-ok" id="clRulesClose">我知道了</button>
-          </div>
-        </div>
-      </div>
+      <!-- 「分享活動辦法」彈窗 2026-12-07 刪除:活動內容會隨時更新,先不放在頁面上。
+           要恢復可從 git 歷史找回(連同 cloth.js 的開關程式與上面兩顆按鈕)。 -->
 
       <!-- 完成 -->
       <div class="cl-done" id="clDone" style="display:none">
@@ -489,7 +467,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="js/api/api-core.js?v=20260517-1800"></script>
 <script src="js/api/api-store.js?v=20261203-hrstores"></script>
 <script src="js/store-data.js?v=20261021-dadun"></script>
-<script src="js/cloth.js?v=20261105-withdraw-editonce"></script>
+<script src="js/cloth.js?v=20261207-norules"></script>
 <script src="js/cloth-wall.js?v=20261002-casewall"></script>
 <script src="js/yaya-cloth-guide.js?v=20261003-yaya"></script>
 </body>

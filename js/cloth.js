@@ -2080,24 +2080,7 @@
 
     el.submit.addEventListener('click', submit);
 
-    /* 活動辦法:事前告知的「看說明」與確認彈窗裡的「活動辦法」共用同一個。
-       ⚠ 存檔完成之後客人一定會忘記細節,所以這一份要能單獨打開,
-         不是只在送出那一刻閃過一次。 */
-    var rules = document.getElementById('clRulesModal');
-    function openRules() { if (rules) rules.hidden = false; }
-    function closeRules() { if (rules) rules.hidden = true; }
-    ['clCampaignMore', 'clRulesBtn'].forEach(function (id) {
-      var b = document.getElementById(id);
-      if (b) b.addEventListener('click', openRules);
-    });
-    ['clRulesClose', 'clRulesX'].forEach(function (id) {
-      var b = document.getElementById(id);
-      if (b) b.addEventListener('click', closeRules);
-    });
-    if (rules) {
-      // 點空白處也能關,手機上比找按鈕快
-      rules.addEventListener('click', function (e) { if (e.target === rules) closeRules(); });
-    }
+    /* 「分享活動辦法」彈窗與它的開關程式 2026-12-07 刪除(活動內容會隨時更新,先不放)。 */
 
     // 視窗大小變了要重算疊圖的像素尺寸(scale 是比例,像素得跟著算),
     // 釘住那兩塊的高度也跟著變(直橫向切換時差很多)
