@@ -85,6 +85,10 @@
     return "universal";
   }
 
+  /* 店家卡片右上角的愛心(收藏)。2026-12-03 隱藏:只會在畫面上切換、沒有存下來,
+     重新整理就消失,客人按了也沒有用途。要恢復改回 true(點擊處理還留著)。 */
+  const SHOW_FAV = false;
+
   /* 特約廠商人員申請連結(會員綁定特約身份用) */
   const APPROVAL_URL = "https://lohas.realtime.tw/Approval";
 
@@ -809,9 +813,9 @@
       <article class="vs-place ${palette} ${isActive ? 'is-active' : ''}" data-unit-id="${escapeAttr(u.id)}">
         <div class="vs-place-img">
           ${u.categoryName ? `<span class="vs-place-badge">${escapeHtml(u.categoryName)}</span>` : ""}
-          <button type="button" class="vs-place-fav" data-action="fav" aria-label="收藏">
+          ${SHOW_FAV ? `<button type="button" class="vs-place-fav" data-action="fav" aria-label="收藏">
             <i class="fa-regular fa-heart"></i>
-          </button>
+          </button>` : ""}
           ${imgContent}
         </div>
         <div class="vs-place-info">
