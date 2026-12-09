@@ -51,11 +51,14 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   /* ---------- 捲動特效的開關(2026-12-10) ----------
-     系統設定「減少動態」的人不開(網址加 ?motion=1 可強制,測試用)。
+     一律開(只有網址加 ?motion=0 或瀏覽器太舊沒有 IntersectionObserver 才不開)。
      開的時候 <main> 加 .bg-motion,所有捲動版面的 CSS 都掛在它底下 —— 沒開就是原本的版面。 */
   var MAIN = $('.bg');
-  var MOTION = !!MAIN && 'IntersectionObserver' in window &&
-    (!matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]motion=1\b/.test(location.search));
+  // 2026-12-10 使用者決定:不管系統的「減少動態效果」,一律開特效。
+  // 原因:Windows 關掉「顯示動畫」(公司電腦、省電模式很常見)就會被瀏覽器當成 reduce,
+  // 那些客人只看得到靜態版,而這頁的重點就是特效;畫面是跟著客人自己的捲動在動。
+  // ?motion=0 可以強制看靜態版(測試用)。
+  var MOTION = !!MAIN && 'IntersectionObserver' in window && !/[?&]motion=0\b/.test(location.search);
   if (MOTION) MAIN.classList.add('bg-motion');
   var NARROW = matchMedia('(max-width: 900px)');
   // 捲動時要更新的東西,一幀只算一次

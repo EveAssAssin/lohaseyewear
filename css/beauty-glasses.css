@@ -340,7 +340,6 @@
 .bg-leg3d-nav:focus-visible { outline: 2px solid var(--bg-pink); outline-offset: 2px; }
 .bg-leg3d-nav--prev { left: 18px; }
 .bg-leg3d-nav--next { right: 18px; }
-@media (prefers-reduced-motion: reduce) { .bg-leg3d-info.is-in { animation: none; } }
 .bg-legs figure[role="button"] { cursor: pointer; transition: box-shadow .2s, transform .2s; }
 .bg-legs figure[role="button"]:hover { transform: translateY(-3px); }
 .bg-legs figure[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg-pink), 0 12px 28px rgba(160,110,150,.18); }
@@ -451,7 +450,7 @@
 
 /* =============================================================
    捲動特效(2026-12-10,使用者要 1～8 全做)
-   js/beauty-glasses.js 在 <main> 加 .bg-motion 才生效;「減少動態」的人沒有 .bg-motion,維持上面原本的版面。
+   js/beauty-glasses.js 在 <main> 加 .bg-motion 才生效;沒有 .bg-motion(?motion=0 或瀏覽器太舊)就維持上面原本的版面。
    黏住的區塊從 --bg-top 開始黏(全站 header 70;頁內導覽 12-10 已拿掉)。
    ① 拆解圖 ② 捲動換色 ③ 太陽升起 ④ 橫向畫廊 ⑤ 鑽進鏡片 ⑥ 景深亮點 ⑦ 大字填色 ⑧ 照片揭幕
    ============================================================= */

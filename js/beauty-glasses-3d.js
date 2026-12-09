@@ -21,8 +21,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg';
 import { FRAMES, LEGS } from './beauty-glasses-3d-data.js?v=20261210-3d';
 
-// 系統設定「減少動態」的人:不自動轉、不播動畫,直接顯示做好的樣子(仍可拖曳)。網址加 ?motion=1 可強制播放(測試用)
-const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=1\b/.test(location.search);
+// REDUCE 為真時:不自動轉、不播動畫,直接顯示做好的樣子(仍可拖曳)。
+// 2026-12-10 使用者決定一律開特效,不看系統的「減少動態效果」(理由見 beauty-glasses.js 的 MOTION)。?motion=0 強制關
+const REDUCE = /[?&]motion=0\b/.test(location.search);
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const DPR = Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2);
 
