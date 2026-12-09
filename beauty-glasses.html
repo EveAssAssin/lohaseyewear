@@ -31,7 +31,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="css/lohas-tokens.css">
   <link rel="stylesheet" href="css/lohas-base.css">
   <link rel="stylesheet" href="css/lohas-components.css">
-  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261209-beauty2">
+  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261210-3d">
+  <!-- 3D(js/beauty-glasses-3d.js)用的 three.js。版本跟門市 3D 設計系統一致;CDN 載不到時 3D 不跑,畫面照舊是照片 -->
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.0/build/index.module.js","three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js"}}</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
 
@@ -86,8 +88,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <defs><path id="bgArc" d="M 10,146 A 300,300 0 0 1 510,146"/></defs>
         <text><textPath href="#bgArc" startOffset="50%" text-anchor="middle">CUSTOM RIMLESS COLLECTION</textPath></text>
       </svg>
-      <div class="bg-arch bg-arch--hero">
-        <!-- 主視覺模特兒照待拍攝：側臉配戴、柔光淺色背景、切邊＋金蔥鏡邊＋白鑽的成品。拍好就換掉這張 -->
+      <div class="bg-arch bg-arch--hero" data-bg3d="hero">
+        <!-- 有 3D 時顯示可旋轉的整副眼鏡；這張照片是 3D 不能用時的備案 -->
         <img src="images/beauty-glasses/tint-pink.jpg" alt="月花粉漸層染色的無框鏡片" width="900" height="900">
       </div>
       <div class="bg-poster-type" aria-hidden="true">
@@ -136,19 +138,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </header>
       <div class="bg-works">
         <article class="bg-work">
-          <div class="bg-arch"><div class="bg-shot" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>粉色漸層＋金蔥鏡邊成品，晨光、淺粉背景</span></div></div>
+          <div class="bg-arch"><div class="bg-shot" data-bg3d="look" data-look="0" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>粉色漸層＋金蔥鏡邊成品，晨光、淺粉背景</span></div></div>
           <p class="bg-work-no">Look 01</p><h3>晨曦流光</h3><p>月花粉漸層 × 金蔥鏡邊 × 白鑽點綴</p>
         </article>
         <article class="bg-work">
-          <div class="bg-arch"><div class="bg-shot" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>戶外拍變色後的紫，銀蔥在陽光下閃</span></div></div>
+          <div class="bg-arch"><div class="bg-shot" data-bg3d="look" data-look="1" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>戶外拍變色後的紫，銀蔥在陽光下閃</span></div></div>
           <p class="bg-work-no">Look 02</p><h3>星河絮語</h3><p>冰晶紫變色 × 銀蔥鏡邊 × 鑽石切邊</p>
         </article>
         <article class="bg-work">
-          <div class="bg-arch"><div class="bg-shot" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>深色背景、側光，強調多刀切面</span></div></div>
+          <div class="bg-arch"><div class="bg-shot" data-bg3d="look" data-look="2" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>深色背景、側光，強調多刀切面</span></div></div>
           <p class="bg-work-no">Look 03</p><h3>稜光之境</h3><p>玄川灰染色 × 玄月黑框線 × 多刀鑽石切邊</p>
         </article>
         <article class="bg-work">
-          <div class="bg-arch"><div class="bg-shot" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>黃昏暖光、模特兒半身配戴</span></div></div>
+          <div class="bg-arch"><div class="bg-shot" data-bg3d="look" data-look="3" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>黃昏暖光、模特兒半身配戴</span></div></div>
           <p class="bg-work-no">Look 04</p><h3>暮色幻境</h3><p>夕月映漸層 × 丹夜紅框線 × 弧型車邊 × 粉鑽</p>
         </article>
       </div>
@@ -165,7 +167,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="bg-text bg-narrow">在透明的鏡片邊緣，削出一道會反光的面。光從不同角度落下，鏡片就像寶石一樣閃一下。</p>
       </header>
       <article class="bg-craft">
-        <div class="bg-shot bg-shot--wide" role="img" aria-label="微距特寫待拍攝"><b>微距特寫（待拍攝）</b><span>鑽石切邊的斜切面，側光讓切面亮起來</span></div>
+        <div class="bg-shot bg-shot--wide" data-bg3d="cut" role="img" aria-label="微距特寫待拍攝"><b>微距特寫（待拍攝）</b><span>鑽石切邊的斜切面，側光讓切面亮起來</span></div>
         <div class="bg-craft-txt">
           <i class="bg-hand bg-hand--sm">Diamond Cut</i>
           <h3>鑽石切邊</h3>
@@ -173,7 +175,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </article>
       <article class="bg-craft bg-craft--rev">
-        <div class="bg-shot bg-shot--wide" role="img" aria-label="微距特寫待拍攝"><b>微距特寫（待拍攝）</b><span>弧型車邊的圓弧刻面，與直線切邊並排對照</span></div>
+        <div class="bg-shot bg-shot--wide" data-bg3d="arc" role="img" aria-label="微距特寫待拍攝"><b>微距特寫（待拍攝）</b><span>弧型車邊的圓弧刻面，與直線切邊並排對照</span></div>
         <div class="bg-craft-txt">
           <i class="bg-hand bg-hand--sm">Curve Facet</i>
           <h3>弧型車邊</h3>
@@ -200,7 +202,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="bg-swatches" data-bg-edge-list></div>
       </div>
       <figure class="bg-figure">
-        <div class="bg-arch bg-arch--white">
+        <div class="bg-arch bg-arch--white" data-bg3d="edge">
           <img data-bg-edge-img src="images/beauty-glasses/glitter-gold.jpg" alt="金蔥鏡邊" width="900" height="900" loading="lazy">
         </div>
         <figcaption data-bg-edge-cap><b>金蔥</b>暖金細閃，最經典的華麗</figcaption>
@@ -214,10 +216,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="bg-text bg-narrow">鏡角一顆、沿著弧線一排、或是只在一邊留一點亮——直接在鏡片上點選位置，四種顏色可以混搭。</p>
       </div>
       <ul class="bg-gems">
-        <li><img src="images/beauty-glasses/diamond-red.jpg" alt="" width="480" height="480" loading="lazy"><span>紅鑽</span></li>
-        <li><img src="images/beauty-glasses/diamond-white.jpg" alt="" width="480" height="480" loading="lazy"><span>白鑽</span></li>
-        <li><img src="images/beauty-glasses/diamond-pink.jpg" alt="" width="480" height="480" loading="lazy"><span>粉鑽</span></li>
-        <li><img src="images/beauty-glasses/diamond-gold.jpg" alt="" width="480" height="480" loading="lazy"><span>黃鑽</span></li>
+        <li><div class="bg-gem-v" data-bg3d="gem" data-gem="001"><img src="images/beauty-glasses/diamond-red.jpg" alt="" width="480" height="480" loading="lazy"></div><span>紅鑽</span></li>
+        <li><div class="bg-gem-v" data-bg3d="gem" data-gem="white"><img src="images/beauty-glasses/diamond-white.jpg" alt="" width="480" height="480" loading="lazy"></div><span>白鑽</span></li>
+        <li><div class="bg-gem-v" data-bg3d="gem" data-gem="pink"><img src="images/beauty-glasses/diamond-pink.jpg" alt="" width="480" height="480" loading="lazy"></div><span>粉鑽</span></li>
+        <li><div class="bg-gem-v" data-bg3d="gem" data-gem="gold"><img src="images/beauty-glasses/diamond-gold.jpg" alt="" width="480" height="480" loading="lazy"></div><span>黃鑽</span></li>
       </ul>
     </div>
   </section>
@@ -235,7 +237,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="bg-swatches bg-swatches--tint" data-bg-tint-list></div>
       </div>
       <figure class="bg-figure bg-figure--round">
-        <div class="bg-halo">
+        <div class="bg-halo" data-bg3d="tint">
           <img data-bg-tint-img src="images/beauty-glasses/tint-pink.jpg" alt="月花粉染色鏡片" width="900" height="900" loading="lazy">
         </div>
         <figcaption data-bg-tint-cap><b>月花粉</b>上深下淺的粉，像月光落在花瓣上</figcaption>
@@ -263,7 +265,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="bg-chips" data-bg-pc-tint></div>
       </div>
       <figure class="bg-figure bg-figure--round">
-        <div class="bg-halo">
+        <div class="bg-halo" data-bg3d="pc">
           <div class="bg-pc-stage" data-bg-pc-stage>
             <img data-bg-pc-img src="images/beauty-glasses/lens-pink.jpg" alt="" width="900" height="900" loading="lazy">
             <span class="bg-pc-clear" aria-hidden="true"></span>
@@ -283,18 +285,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h2 class="bg-h2">最後，選一雙鏡腳</h2>
         <p class="bg-text bg-narrow">十款鏡腳，有細緻的金屬線條，也有輕量的鈦材款。從側面看，是整副眼鏡的個性。</p>
       </header>
+      <!-- 3D 鏡腳展示台：只有 3D 能用時才出現；點下方照片換一款 -->
+      <div class="bg-leg3d" data-bg3d="leg">
+        <p class="bg-leg3d-cap bg-3d-keep"><b data-bg-leg-cap>No. 01</b><span>拖曳旋轉・點下方照片換一款</span></p>
+      </div>
     </div>
     <div class="bg-legs" tabindex="0" aria-label="十款鏡腳，可左右滑動">
-      <figure><img src="images/beauty-glasses/leg-001.jpg" alt="鏡腳 001" width="960" height="536" loading="lazy"><figcaption>No. 01</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-002.jpg" alt="鏡腳 002" width="960" height="536" loading="lazy"><figcaption>No. 02</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-003.jpg" alt="鏡腳 003" width="960" height="536" loading="lazy"><figcaption>No. 03</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-004.jpg" alt="鏡腳 004" width="960" height="536" loading="lazy"><figcaption>No. 04</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-005.jpg" alt="鏡腳 005（鈦）" width="960" height="536" loading="lazy"><figcaption>No. 05　鈦</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-006.jpg" alt="鏡腳 006" width="960" height="536" loading="lazy"><figcaption>No. 06</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-007.jpg" alt="鏡腳 007" width="960" height="536" loading="lazy"><figcaption>No. 07</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-008.jpg" alt="鏡腳 008" width="960" height="536" loading="lazy"><figcaption>No. 08</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-009.jpg" alt="鏡腳 009" width="960" height="536" loading="lazy"><figcaption>No. 09</figcaption></figure>
-      <figure><img src="images/beauty-glasses/leg-010.jpg" alt="鏡腳 010" width="960" height="536" loading="lazy"><figcaption>No. 10</figcaption></figure>
+      <figure data-leg="001"><img src="images/beauty-glasses/leg-001.jpg" alt="鏡腳 001" width="960" height="536" loading="lazy"><figcaption>No. 01</figcaption></figure>
+      <figure data-leg="002"><img src="images/beauty-glasses/leg-002.jpg" alt="鏡腳 002" width="960" height="536" loading="lazy"><figcaption>No. 02</figcaption></figure>
+      <figure data-leg="003"><img src="images/beauty-glasses/leg-003.jpg" alt="鏡腳 003" width="960" height="536" loading="lazy"><figcaption>No. 03</figcaption></figure>
+      <figure data-leg="004"><img src="images/beauty-glasses/leg-004.jpg" alt="鏡腳 004" width="960" height="536" loading="lazy"><figcaption>No. 04</figcaption></figure>
+      <figure data-leg="005"><img src="images/beauty-glasses/leg-005.jpg" alt="鏡腳 005（鈦）" width="960" height="536" loading="lazy"><figcaption>No. 05　鈦</figcaption></figure>
+      <figure data-leg="006"><img src="images/beauty-glasses/leg-006.jpg" alt="鏡腳 006" width="960" height="536" loading="lazy"><figcaption>No. 06</figcaption></figure>
+      <figure data-leg="007"><img src="images/beauty-glasses/leg-007.jpg" alt="鏡腳 007" width="960" height="536" loading="lazy"><figcaption>No. 07</figcaption></figure>
+      <figure data-leg="008"><img src="images/beauty-glasses/leg-008.jpg" alt="鏡腳 008" width="960" height="536" loading="lazy"><figcaption>No. 08</figcaption></figure>
+      <figure data-leg="009"><img src="images/beauty-glasses/leg-009.jpg" alt="鏡腳 009" width="960" height="536" loading="lazy"><figcaption>No. 09</figcaption></figure>
+      <figure data-leg="010"><img src="images/beauty-glasses/leg-010.jpg" alt="鏡腳 010" width="960" height="536" loading="lazy"><figcaption>No. 10</figcaption></figure>
     </div>
   </section>
 
@@ -307,6 +313,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h2 class="bg-h2">到店七步，完成你的設計</h2>
         <p class="bg-text bg-narrow">門市人員會陪你在設計系統上一步步操作，每一步都能即時預覽，不滿意隨時改。</p>
       </header>
+      <!-- 有 3D 時左邊多一個模型：捲到哪一步，就做到哪一步 -->
+      <div class="bg-steps-wrap" data-bg3d-host>
+      <div class="bg-steps-3d" data-bg3d="build"><p class="bg-steps-3d-cap bg-3d-keep" data-bg-build-cap>01　挑選片型</p></div>
       <ol class="bg-steps">
         <li><b>01</b><h3>挑選片型</h3><p>從多款鏡片造型中選出喜歡的輪廓</p></li>
         <li><b>02</b><h3>選擇鏡腳</h3><p>挑一款鏡腳完成輪廓</p></li>
@@ -316,6 +325,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><b>06</b><h3>鑽石鑲嵌</h3><p>點在鏡片上，放置水鑽</p></li>
         <li><b>07</b><h3>鏡片顏色</h3><p>染色或變色，最後一筆</p></li>
       </ol>
+      </div>
     </div>
   </section>
 
@@ -338,13 +348,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- ⑪ 結尾 -->
   <section class="bg-end">
     <div class="bg-wrap bg-center">
-      <div class="bg-end-type" aria-hidden="true">
-        <b class="bg-display">Your Imagination,</b>
-        <i class="bg-hand">Worn.</i>
-      </div>
-      <h2 class="bg-h2">你的想像，值得被戴上。</h2>
-      <p class="bg-text bg-narrow">鏡你所想的設計系統在樂活眼鏡門市使用。預約一段時間，帶著你的靈感來，我們陪你把它做出來。</p>
-      <div class="bg-btns bg-btns--center">
+      <div class="bg-end-card">
+        <span class="bg-oval">#Fin</span>
+        <p class="bg-en bg-end-en">Your Imagination, <i>Worn.</i></p>
+        <h2 class="bg-h2">你的想像，值得被戴上。</h2>
+        <p class="bg-end-text">鏡你所想的設計系統在樂活眼鏡門市使用。<br>預約一段時間，帶著你的靈感來，我們陪你把它做出來。</p>
         <a class="bg-btn bg-btn--solid" href="allstore.html" data-bg-cta="book_end">查看門市・預約到店</a>
       </div>
       <p class="bg-note">※ 畫面中的鏡片顏色與效果為示意，實際色澤以門市樣品為準。</p>
@@ -357,5 +365,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script src="js/layout.js?v=20261012-noapptrack"></script>
 <script src="js/beauty-glasses.js?v=20261209-beauty2"></script>
+<script type="module" src="js/beauty-glasses-3d.js?v=20261210-3d"></script>
 </body>
 </html>

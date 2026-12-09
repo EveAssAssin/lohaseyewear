@@ -58,6 +58,9 @@
 .bg-lead { margin: 0 auto 34px; max-width: 620px; font-size: 16.5px; color: var(--bg-sub); letter-spacing: .5px; }
 .bg-label { margin: 22px 0 10px; font-size: 13.5px; color: var(--bg-mauve); font-weight: 500; letter-spacing: 2px; }
 .bg-note { margin: 34px 0 0; font-size: 12.5px; color: var(--bg-sub); }
+/* .bg-text 的 margin 寫在 .bg-narrow 後面,會把置中蓋掉 —— 兩個一起出現時要再置中一次 */
+.bg-text.bg-narrow { margin-left: auto; margin-right: auto; }
+.bg-text, .bg-lead, .bg-end-text, .bg-craft-txt p { text-wrap: pretty; }   /* 避免最後一行只剩一個字 */
 .bg-head { margin-bottom: 36px; }
 .bg-head .bg-text { margin: 0 auto; }
 
@@ -102,11 +105,11 @@
     #fbefef;
 }
 /* 背景的細金線圓弧 */
-.bg-hero::before, .bg-hero::after {
-  content: ""; position: absolute; border: 1px solid rgba(207,174,134,.55); border-radius: 50%; pointer-events: none;
+/* 只留左邊一條,而且不穿過文字(大圓橫過內容很雜,使用者 2026-12-09 嫌醜) */
+.bg-hero::before {
+  content: ""; position: absolute; width: 640px; height: 640px; left: -470px; top: 160px;
+  border: 1px solid rgba(207,174,134,.45); border-radius: 50%; pointer-events: none;
 }
-.bg-hero::before { width: 760px; height: 760px; left: -420px; top: 180px; }
-.bg-hero::after { width: 620px; height: 620px; right: -360px; top: 520px; }
 .bg-hero-line {
   display: flex; align-items: center; gap: 18px; width: min(1120px, 100% - 48px); margin: 0 auto 30px;
   font-family: var(--bg-didot); font-size: 15px; color: var(--bg-mauve); letter-spacing: 1px;
@@ -137,7 +140,7 @@
 .bg-poster-type .bg-display { font-size: clamp(60px, 10vw, 112px); }
 .bg-poster-type .bg-display--sub { font-size: clamp(50px, 8.2vw, 92px); }
 .bg-poster-type .bg-hand {
-  position: relative; z-index: 1; margin: -.32em -20% -.18em 0; white-space: nowrap; font-size: clamp(44px, 6.6vw, 76px);
+  position: relative; z-index: 1; margin: -.2em -20% -.08em 0; white-space: nowrap; font-size: clamp(44px, 6.6vw, 76px);
   color: #c7789f; transform: rotate(-7deg); text-shadow: 0 0 10px #fff, 0 0 18px rgba(255,255,255,.9);
 }
 .bg-hero-txt { position: relative; z-index: 2; margin-top: 46px; }
@@ -182,7 +185,7 @@
 /* 文字 + 大圖 兩欄 */
 .bg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
 .bg-split--rev > figure { order: -1; }
-.bg-figure { margin: 0; }
+.bg-figure { width: 100%; max-width: 440px; margin: 0 auto; }   /* 大螢幕不要大到超出一個畫面 */
 .bg-figure .bg-arch { aspect-ratio: 4 / 5; }
 .bg-figure figcaption { margin-top: 18px; font-size: 14.5px; color: var(--bg-sub); text-align: center; }
 .bg-figure figcaption b { margin-right: 12px; color: var(--bg-plum); font-family: var(--bg-serif); }
@@ -215,10 +218,11 @@
 .bg-dia { margin-top: 100px; }
 .bg-dia .bg-hand { font-size: 56px; color: var(--bg-pink); margin-bottom: 2px; }
 .bg-gems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin: 34px 0 0; padding: 0; list-style: none; text-align: center; }
-.bg-gems img {
-  display: block; width: 100%; max-width: 190px; aspect-ratio: 1; margin: 0 auto 12px; border-radius: 50%; object-fit: cover;
+.bg-gem-v {
+  position: relative; width: 100%; max-width: 190px; aspect-ratio: 1; margin: 0 auto 12px; border-radius: 50%; overflow: hidden; background: #fff;
   box-shadow: 0 0 0 1px var(--bg-gold), 0 0 0 8px rgba(255,255,255,.8), 0 16px 30px rgba(160,110,150,.18);
 }
+.bg-gem-v img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .bg-gems span { font-family: var(--bg-serif); font-size: 16px; letter-spacing: 3px; }
 
 /* 變色:室內/戶外 */
@@ -264,6 +268,51 @@
 .bg-steps h3 { margin: 12px 0 6px; font-family: var(--bg-serif); font-size: 19px; letter-spacing: 2px; }
 .bg-steps p { margin: 0; font-size: 13.5px; color: var(--bg-sub); line-height: 1.65; }
 
+/* ---------- 3D(js/beauty-glasses-3d.js) ----------
+   有 3D 時元素加 .has-3d:原本的照片/待拍攝說明藏起來但保留空間(版面不會跳),
+   3D 不能用時這些規則都不會生效,畫面照舊是照片。 */
+.bg-3d-cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+[data-bg3d].has-3d { position: relative; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+[data-bg3d].has-3d.is-drag { cursor: grabbing; }
+[data-bg3d].has-3d > :not(.bg-3d-cv):not(.bg-3d-keep) { visibility: hidden; }
+.bg-3d-keep { position: relative; z-index: 1; pointer-events: none; }
+.bg-work .bg-shot.has-3d { background: none; }
+/* 切邊、車邊的特寫:深色攝影棚底,切面的反光才看得清楚 */
+.bg-shot--wide.has-3d { border: 0; background: radial-gradient(110% 90% at 30% 15%, #6e5170 0%, #3d2c40 55%, #251a28 100%); box-shadow: 0 24px 50px rgba(75,52,72,.28); }
+.bg-arch--white.has-3d { background: radial-gradient(90% 70% at 50% 40%, #fff 0%, #f8eef4 65%, #efe3f1 100%); }
+.bg-gem-v.has-3d { background: radial-gradient(circle at 40% 35%, #fff 0%, #f9edf3 60%, #ecdff1 100%); }
+/* 鏡腳 3D 展示台(沒有 3D 時不出現) */
+.bg-leg3d { display: none; }
+.bg-leg3d.has-3d {
+  display: block; aspect-ratio: 21 / 8; margin: 0 0 26px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(80% 120% at 50% 0%, #fff 0%, #fbf1f5 55%, #f1e6f3 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 20px 44px rgba(160,110,150,.16);
+}
+.bg-leg3d-cap { position: absolute; left: 26px; bottom: 18px; margin: 0; display: flex; align-items: baseline; gap: 14px; }
+.bg-leg3d-cap b { font-family: var(--bg-didot); font-style: italic; font-weight: 400; font-size: 24px; color: var(--bg-mauve); }
+.bg-leg3d-cap span { font-size: 13px; color: var(--bg-sub); letter-spacing: 1px; }
+.bg-legs figure[role="button"] { cursor: pointer; transition: box-shadow .2s, transform .2s; }
+.bg-legs figure[role="button"]:hover { transform: translateY(-3px); }
+.bg-legs figure[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg-pink), 0 12px 28px rgba(160,110,150,.18); }
+/* 到店七步:左邊模型(黏在畫面上),右邊步驟;捲到哪一步模型就做到哪一步 */
+.bg-steps-3d { display: none; }
+.bg-steps-wrap.has-3d { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; text-align: left; }
+.bg-steps-wrap.has-3d .bg-steps-3d {
+  display: block; position: sticky; top: 150px; aspect-ratio: 1; overflow: hidden;
+  border-radius: 999px 999px 10px 10px / 999px 999px 10px 10px;
+  background: linear-gradient(180deg, #f9e3ec 0%, #f3e6f3 55%, #ebe2f6 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 9px rgba(255,255,255,.35), 0 24px 50px rgba(160,110,150,.18);
+}
+.bg-steps-3d-cap { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; text-align: center; font-family: var(--bg-serif); font-size: 17px; letter-spacing: 3px; color: var(--bg-plum); }
+.bg-steps-wrap.has-3d .bg-steps { grid-template-columns: 1fr; gap: 14px; padding-bottom: 22vh; }
+.bg-steps-wrap.has-3d .bg-steps li {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-items: center; padding: 22px 26px;
+  border-radius: 999px 14px 14px 999px; opacity: .5; cursor: pointer; transition: opacity .3s, border-color .3s, box-shadow .3s, transform .3s;
+}
+.bg-steps-wrap.has-3d .bg-steps b { grid-row: span 2; }
+.bg-steps-wrap.has-3d .bg-steps h3 { margin: 0 0 2px; }
+.bg-steps-wrap.has-3d .bg-steps li.is-active { opacity: 1; border-color: var(--bg-pink); background: #fff; box-shadow: 0 14px 30px rgba(160,110,150,.16); transform: translateX(8px); }
+
 /* 常見問題 */
 .bg-sec--faq { padding-top: 20px; }
 .bg-faq-wrap { max-width: 860px; }
@@ -286,11 +335,17 @@
     radial-gradient(60% 70% at 85% 80%, rgba(214,200,243,.85) 0%, transparent 70%),
     #f9ecf1;
 }
-.bg-end::before { content: ""; position: absolute; width: 900px; height: 900px; left: 50%; top: 40px; transform: translateX(-50%); border: 1px solid rgba(207,174,134,.5); border-radius: 50%; pointer-events: none; }
-.bg-end .bg-wrap { position: relative; }
-.bg-end-type { margin-bottom: 26px; }
-.bg-end-type .bg-display { font-size: clamp(44px, 7vw, 86px); }
-.bg-end-type .bg-hand { margin-top: -18px; font-size: clamp(60px, 9vw, 112px); color: var(--bg-pink); transform: rotate(-5deg); }
+/* 結尾:跟主視覺呼應的拱門卡片(2026-12-09 使用者嫌原本「大字疊手寫＋大金線圓」醜,改成這樣) */
+.bg-end-card {
+  max-width: 640px; margin: 0 auto; padding: 84px 48px 56px;
+  background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.95);
+  border-radius: 320px 320px 14px 14px / 260px 260px 14px 14px;
+  box-shadow: 0 0 0 10px rgba(255,255,255,.3), 0 30px 60px rgba(160,110,150,.16);
+}
+.bg-end-en { margin: 18px 0 14px; font-size: clamp(30px, 3.6vw, 42px); }
+.bg-end-en i { font-family: var(--bg-script); font-style: normal; font-size: 1.35em; color: var(--bg-pink); -webkit-text-fill-color: var(--bg-pink); margin-left: 4px; }
+.bg-end-text { margin: 0 0 32px; font-size: 15.5px; color: var(--bg-sub); line-height: 1.9; letter-spacing: .5px; }
+.bg-end .bg-note { margin-top: 26px; }
 
 /* ---------- 平板 ---------- */
 @media (max-width: 900px) {
@@ -298,9 +353,13 @@
   /* 色票在上、照片緊接在下 —— 照片放上面的話,點色票時照片已經捲出畫面,看不到變化 */
   .bg-split--rev > figure { order: 0; }
   .bg-craft--rev .bg-shot { order: 0; }
-  .bg-figure { max-width: 440px; margin: 0 auto; width: 100%; }
   .bg-works { grid-template-columns: repeat(2, 1fr); gap: 36px 20px; }
   .bg-steps { grid-template-columns: repeat(2, 1fr); }
+  /* 窄螢幕:模型黏在上方,步驟從下面捲上來 */
+  .bg-steps-wrap.has-3d { grid-template-columns: 1fr; gap: 22px; }
+  .bg-steps-wrap.has-3d .bg-steps-3d { top: 138px; z-index: 3; width: min(100%, 42vh); margin: 0 auto; }
+  .bg-steps-wrap.has-3d .bg-steps li.is-active { transform: none; }
+  .bg-leg3d.has-3d { aspect-ratio: 16 / 9; }
 }
 /* ---------- 手機 ---------- */
 @media (max-width: 640px) {
@@ -308,8 +367,7 @@
   .bg-sec { padding: 76px 0; }
   .bg-hero { padding: 24px 0 72px; }
   .bg-hero-line { width: calc(100% - 40px); font-size: 12.5px; gap: 12px; margin-bottom: 22px; }
-  .bg-hero::before { width: 480px; height: 480px; left: -330px; top: 160px; }
-  .bg-hero::after { display: none; }
+  .bg-hero::before { display: none; }
   .bg-arc-text { margin-bottom: -56px; }
   .bg-arc-text text { font-size: 27px; letter-spacing: 3px; }
   .bg-poster-type { margin-top: -52px; }
@@ -332,5 +390,12 @@
   .bg-swatch { width: 72px; }
   .bg-swatch img { width: 56px; height: 56px; }
   .bg-steps li { padding: 24px 14px 20px; }
+  .bg-steps-wrap.has-3d .bg-steps-3d { top: 132px; }
+  .bg-steps-wrap.has-3d .bg-steps li { padding: 16px 18px; column-gap: 14px; }
+  .bg-leg3d-cap { left: 16px; bottom: 12px; }
+  .bg-leg3d-cap span { display: none; }
+  .bg-end { padding: 76px 0 64px; }
+  .bg-end-card { padding: 58px 22px 40px; border-radius: 200px 200px 12px 12px / 150px 150px 12px 12px; }
+  .bg-end-text br { display: none; }
   .bg-btns .bg-btn { flex: 1 1 100%; }
 }
