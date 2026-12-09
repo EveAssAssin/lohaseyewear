@@ -1,229 +1,336 @@
 /* =============================================================
-   美妝眼鏡一頁式主題頁(beauty-glasses.html,2026-12-09)
-   設計稿:claude.ai「鏡你所想 一頁式網站」—— 米白、淺駝、深咖三色,
-   中文標題用明體(Noto Serif TC),英文小標用義大利體(Cormorant Garamond)。
+   美妝眼鏡一頁式主題頁(beauty-glasses.html)
+   2026-12-09 改版成「美妝海報」風格(使用者指定參考彩妝品牌海報 + KLASSIC 聯名頁):
+   - 粉、紫、奶油白的柔和漸層底,細金線
+   - 拱門形相框、橢圓編號章(#01)、沿拱門彎曲的英文
+   - 高反差襯線大字(Bodoni Moda)做粉紫漸層字,疊一行手寫體(Great Vibes)
+   - 中文標題用明體(Noto Serif TC),內文黑體
    全部掛在 .bg 底下,不影響全站樣式。
    ============================================================= */
 .bg {
-  --bg-cream: #f7f3ec;
-  --bg-beige: #eee5d8;
-  --bg-dark: #26211d;
-  --bg-ink: #2a2420;
-  --bg-sub: #6d6258;
-  --bg-gold: #b0915f;
-  --bg-gold-soft: #c9ab78;
-  --bg-line: #d9ccb9;
+  --bg-cream: #fcf6f4;
+  --bg-blush: #f8e6ec;
+  --bg-lilac: #efe7f6;
+  --bg-plum: #4b3448;
+  --bg-mauve: #8b6382;
+  --bg-sub: #7f6a7a;
+  --bg-pink: #d996b4;
+  --bg-violet: #a68bd2;
+  --bg-gold: #cfae86;
+  --bg-line: #ead7e0;
+  --bg-grad: linear-gradient(100deg, #d78fb0 0%, #c495c8 45%, #9f8ad6 100%);
   --bg-serif: "Noto Serif TC", "Songti TC", serif;
-  --bg-script: "Cormorant Garamond", "Times New Roman", serif;
+  --bg-didot: "Bodoni Moda", "Didot", "Times New Roman", serif;
+  --bg-caps: "Cormorant Garamond", "Times New Roman", serif;
+  --bg-script: "Great Vibes", "Snell Roundhand", cursive;
   padding-top: 70px;              /* 全站 header 是 fixed 70px */
   background: var(--bg-cream);
-  color: var(--bg-ink);
+  color: var(--bg-plum);
   font-family: "Noto Sans TC", system-ui, sans-serif;
-  line-height: 1.75;
+  line-height: 1.8;
+  overflow-x: clip;
 }
 .bg *, .bg *::before, .bg *::after { box-sizing: border-box; }
 .bg-wrap { width: min(1120px, 100% - 48px); margin: 0 auto; }
 .bg-center { text-align: center; }
-.bg-narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
-.bg-narrow-l { max-width: 560px; }
+.bg-narrow { max-width: 720px; margin-left: auto; margin-right: auto; }
 
-/* ---------- 文字 ---------- */
-.bg-eyebrow { margin: 0 0 22px; font-size: 14px; letter-spacing: 4px; color: var(--bg-gold); font-weight: 500; }
-.bg-eyebrow i { font-style: normal; margin: 0 6px; }
-.bg-h1 { margin: 0; font-family: var(--bg-serif); font-weight: 700; font-size: clamp(38px, 5.2vw, 60px); line-height: 1.3; letter-spacing: 2px; }
-.bg-h2 { margin: 0 0 18px; font-family: var(--bg-serif); font-weight: 700; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.35; letter-spacing: 2px; }
-.bg-h3 { margin: 0 0 12px; font-family: var(--bg-serif); font-weight: 700; font-size: 24px; letter-spacing: 1px; }
-.bg-script { margin: 0 0 10px; font-family: var(--bg-script); font-style: italic; font-size: 22px; color: var(--bg-gold); letter-spacing: .5px; }
-.bg-hero .bg-script { margin: 22px 0 26px; font-size: 24px; color: var(--bg-sub); }
-.bg-text { margin: 0 0 26px; font-size: 16.5px; color: var(--bg-sub); letter-spacing: .5px; }
-.bg-lead { margin: 0 0 34px; font-size: 17px; max-width: 560px; letter-spacing: .5px; }
-.bg-label { margin: 22px 0 10px; font-size: 14px; color: var(--bg-gold); font-weight: 500; letter-spacing: 1px; }
-.bg-note { margin: 34px 0 0; font-size: 13px; color: rgba(255,255,255,.5); }
+/* ---------- 字 ---------- */
+.bg-display {
+  display: block; font-family: var(--bg-didot); font-weight: 400; line-height: .95; letter-spacing: -.5px;
+  background: var(--bg-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.bg-hand { display: block; font-family: var(--bg-script); font-style: normal; font-weight: 400; color: #fff; line-height: 1; }
+.bg-hand--sm { font-size: 34px; color: var(--bg-pink); margin-bottom: 4px; }
+.bg-oval {
+  display: inline-block; padding: 4px 18px; border: 1px solid var(--bg-gold); border-radius: 50%;
+  font-family: var(--bg-didot); font-style: italic; font-size: 17px; color: var(--bg-mauve); letter-spacing: 1px; line-height: 1.4;
+}
+.bg-en {
+  margin: 14px 0 6px; font-family: var(--bg-didot); font-size: clamp(30px, 4.2vw, 50px); line-height: 1.1;
+  background: var(--bg-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.bg-kicker { margin: 0 0 14px; font-size: 14px; letter-spacing: 5px; color: var(--bg-mauve); }
+.bg-h1 { margin: 0 0 22px; font-family: var(--bg-serif); font-weight: 700; font-size: clamp(32px, 4.4vw, 50px); line-height: 1.35; letter-spacing: 3px; color: var(--bg-plum); }
+.bg-h2 { margin: 0 0 18px; font-family: var(--bg-serif); font-weight: 700; font-size: clamp(24px, 2.8vw, 32px); line-height: 1.4; letter-spacing: 3px; color: var(--bg-plum); }
+.bg-h3 { margin: 0 0 12px; font-family: var(--bg-serif); font-weight: 700; font-size: 24px; letter-spacing: 2px; }
+.bg-text { margin: 0 0 26px; font-size: 16px; color: var(--bg-sub); letter-spacing: .5px; }
+.bg-lead { margin: 0 auto 34px; max-width: 620px; font-size: 16.5px; color: var(--bg-sub); letter-spacing: .5px; }
+.bg-label { margin: 22px 0 10px; font-size: 13.5px; color: var(--bg-mauve); font-weight: 500; letter-spacing: 2px; }
+.bg-note { margin: 34px 0 0; font-size: 12.5px; color: var(--bg-sub); }
+.bg-head { margin-bottom: 36px; }
+.bg-head .bg-text { margin: 0 auto; }
 
 /* ---------- 按鈕 ---------- */
 .bg-btns { display: flex; flex-wrap: wrap; gap: 14px; }
 .bg-btns--center { justify-content: center; }
 .bg-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 52px; padding: 0 32px; border-radius: 999px; border: 1.5px solid transparent;
-  font-size: 16px; font-weight: 700; letter-spacing: 2px; text-decoration: none; cursor: pointer;
-  transition: transform .2s, background .2s, color .2s;
+  min-height: 52px; padding: 0 34px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 15.5px; font-weight: 500; letter-spacing: 3px; text-decoration: none; cursor: pointer;
+  transition: transform .25s, box-shadow .25s, background .25s, color .25s;
 }
 .bg-btn:hover { transform: translateY(-2px); }
-.bg-btn--dark { background: var(--bg-dark); color: #fff; }
-.bg-btn--line { background: transparent; color: var(--bg-ink); border-color: var(--bg-ink); }
-.bg-btn--line:hover { background: var(--bg-ink); color: #fff; }
-.bg-btn--gold { background: var(--bg-gold-soft); color: var(--bg-dark); }
-.bg-btn--sm { min-height: 42px; padding: 0 22px; font-size: 15px; letter-spacing: 1px; }
+.bg-btn--solid { background: var(--bg-grad); color: #fff; box-shadow: 0 10px 24px rgba(190,130,180,.35); }
+.bg-btn--solid:hover { box-shadow: 0 14px 30px rgba(190,130,180,.45); }
+.bg-btn--line { background: rgba(255,255,255,.6); color: var(--bg-mauve); border-color: var(--bg-gold); }
+.bg-btn--line:hover { background: #fff; }
+.bg-btn--sm { min-height: 40px; padding: 0 22px; font-size: 14.5px; letter-spacing: 2px; box-shadow: none; }
 
 /* ---------- 頁內導覽 ---------- */
-.bg-subnav { position: sticky; top: 70px; z-index: 50; background: rgba(247,243,236,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--bg-line); }
-.bg-subnav-in { display: flex; align-items: center; gap: 24px; min-height: 64px; }
-.bg-brand { font-family: var(--bg-serif); font-weight: 700; font-size: 22px; color: var(--bg-ink); text-decoration: none; letter-spacing: 2px; white-space: nowrap; }
-.bg-brand em { margin-left: 10px; font-family: var(--bg-script); font-weight: 400; font-size: 17px; color: var(--bg-gold); letter-spacing: 0; }
-.bg-subnav-links { display: flex; gap: 26px; margin-left: auto; }
-.bg-subnav-links a { color: var(--bg-ink); text-decoration: none; font-size: 15.5px; letter-spacing: 1px; }
-.bg-subnav-links a:hover { color: var(--bg-gold); }
-/* 錨點跳轉時讓開全站 header + 頁內導覽 */
-.bg section[id] { scroll-margin-top: 140px; }
+.bg-subnav { position: sticky; top: 70px; z-index: 50; background: rgba(252,246,244,.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--bg-line); }
+.bg-subnav-in { display: flex; align-items: center; gap: 24px; min-height: 60px; }
+.bg-brand { font-family: var(--bg-serif); font-weight: 700; font-size: 20px; color: var(--bg-plum); text-decoration: none; letter-spacing: 3px; white-space: nowrap; }
+.bg-brand em { margin-left: 12px; font-family: var(--bg-didot); font-style: italic; font-weight: 400; font-size: 16px; color: var(--bg-pink); letter-spacing: 0; }
+.bg-subnav-links { display: flex; gap: 28px; margin-left: auto; }
+.bg-subnav-links a { color: var(--bg-mauve); text-decoration: none; font-size: 15px; letter-spacing: 2px; }
+.bg-subnav-links a:hover { color: var(--bg-pink); }
+.bg section[id] { scroll-margin-top: 136px; }   /* 錨點跳轉時讓開全站 header + 頁內導覽 */
 
-/* ---------- 區塊 ---------- */
-.bg-sec { padding: 96px 0; }
-.bg-sec--beige { background: var(--bg-beige); }
-.bg-sec--dark { background: var(--bg-dark); color: #f3ede4; }
-.bg-sec--dark .bg-text { color: rgba(243,237,228,.75); }
-.bg-sec--dark .bg-script { color: var(--bg-gold-soft); }
+/* ---------- 區塊底色:柔和漸層 ---------- */
+.bg-sec { position: relative; padding: 100px 0; }
+.bg-sec--blush { background: radial-gradient(120% 80% at 0% 0%, #fbe3ea 0%, transparent 60%), radial-gradient(100% 90% at 100% 100%, #efe3f7 0%, transparent 60%), var(--bg-blush); }
+.bg-sec--lilac { background: radial-gradient(110% 80% at 100% 0%, #f8e1ec 0%, transparent 55%), radial-gradient(90% 80% at 0% 100%, #e7def5 0%, transparent 60%), var(--bg-lilac); }
 
-/* 主視覺 */
-.bg-hero { padding: 80px 0 96px; }
-.bg-hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+/* ---------- 主視覺:拱門海報 ---------- */
+.bg-hero {
+  position: relative; padding: 34px 0 96px; overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 12% 30%, rgba(246,196,214,.75) 0%, transparent 70%),
+    radial-gradient(55% 45% at 90% 20%, rgba(219,205,243,.8) 0%, transparent 70%),
+    radial-gradient(70% 50% at 50% 100%, rgba(248,214,226,.8) 0%, transparent 70%),
+    #fbefef;
+}
+/* 背景的細金線圓弧 */
+.bg-hero::before, .bg-hero::after {
+  content: ""; position: absolute; border: 1px solid rgba(207,174,134,.55); border-radius: 50%; pointer-events: none;
+}
+.bg-hero::before { width: 760px; height: 760px; left: -420px; top: 180px; }
+.bg-hero::after { width: 620px; height: 620px; right: -360px; top: 520px; }
+.bg-hero-line {
+  display: flex; align-items: center; gap: 18px; width: min(1120px, 100% - 48px); margin: 0 auto 30px;
+  font-family: var(--bg-didot); font-size: 15px; color: var(--bg-mauve); letter-spacing: 1px;
+}
+.bg-hero-line span:first-child { letter-spacing: 4px; }
+.bg-hero-line i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--bg-gold), rgba(207,174,134,.2)); }
+
+.bg-poster { position: relative; width: min(460px, 86vw); margin: 0 auto; text-align: center; }
+.bg-poster > .bg-oval { position: relative; z-index: 2; background: rgba(255,255,255,.35); }
+.bg-arc-text { display: block; width: 112%; margin: 10px -6% -70px; overflow: visible; position: relative; z-index: 2; }
+.bg-arc-text text { font-family: var(--bg-caps); font-weight: 600; font-size: 25px; letter-spacing: 5px; fill: #c98aa8; }
+
+/* 拱門相框 */
+.bg-arch {
+  position: relative; overflow: hidden; aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 6px 6px / 999px 999px 6px 6px;
+  background: linear-gradient(180deg, #f6e4ec, #eee4f6);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 9px rgba(255,255,255,.35), 0 24px 50px rgba(160,110,150,.18);
+}
+.bg-arch > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bg-arch--hero { aspect-ratio: 46 / 60; background: linear-gradient(180deg, #f9e3ec 0%, #f3e6f3 55%, #ebe2f6 100%); }
+/* 暫放的鏡片照是白底:用 multiply 讓白底融進拱門的粉紫漸層,只留下鏡片。換成模特兒照時拿掉這段 */
+.bg-arch--hero > img { object-fit: contain; padding: 14% 10% 26%; mix-blend-mode: multiply; }
+.bg-arch--white { background: #fff; }
+
+/* 疊在拱門下緣的大字 */
+.bg-poster-type { position: relative; z-index: 2; margin-top: -74px; pointer-events: none; }
+.bg-poster-type .bg-display { font-size: clamp(60px, 10vw, 112px); }
+.bg-poster-type .bg-display--sub { font-size: clamp(50px, 8.2vw, 92px); }
+.bg-poster-type .bg-hand {
+  position: relative; z-index: 1; margin: -.32em -20% -.18em 0; white-space: nowrap; font-size: clamp(44px, 6.6vw, 76px);
+  color: #c7789f; transform: rotate(-7deg); text-shadow: 0 0 10px #fff, 0 0 18px rgba(255,255,255,.9);
+}
+.bg-hero-txt { position: relative; z-index: 2; margin-top: 46px; }
 
 /* 待拍攝的照片空位 */
 .bg-shot {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  aspect-ratio: 4 / 5; padding: 24px; text-align: center;
-  border: 1.5px dashed var(--bg-line); border-radius: 4px; background: var(--bg-beige); color: var(--bg-sub);
+  width: 100%; height: 100%; padding: 24px; text-align: center; color: var(--bg-sub);
+  background: linear-gradient(160deg, rgba(255,255,255,.65), rgba(255,255,255,.2));
 }
-.bg-shot i { font-size: 26px; color: var(--bg-gold); margin-bottom: 6px; }
-.bg-shot b { font-size: 15px; color: var(--bg-ink); letter-spacing: 1px; }
-.bg-shot span { font-size: 13.5px; line-height: 1.7; }
-.bg-shot--hero { aspect-ratio: 4 / 5; }
-.bg-shot--dark { aspect-ratio: 16 / 10; background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.2); color: rgba(243,237,228,.65); }
-.bg-shot--dark b { color: #e9dcc6; }
+.bg-shot b { font-size: 15px; color: var(--bg-mauve); letter-spacing: 2px; font-weight: 500; }
+.bg-shot span { font-size: 13px; line-height: 1.7; }
+.bg-shot--wide {
+  aspect-ratio: 16 / 11; border-radius: 6px; border: 1px dashed var(--bg-gold);
+  background: linear-gradient(160deg, #fff7f9, #f2eaf8);
+}
 
-/* 設計理念三卡 */
-.bg-cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
-.bg-card { padding: 34px 20px; background: var(--bg-cream); }
-.bg-card h3 { margin: 0 0 8px; font-family: var(--bg-serif); font-size: 24px; letter-spacing: 2px; }
-.bg-card p { margin: 0; color: var(--bg-sub); font-size: 15px; }
+/* 設計理念三卡(拱門頂) */
+.bg-cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 50px; }
+.bg-card {
+  padding: 46px 22px 34px; background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.9);
+  border-radius: 999px 999px 8px 8px / 160px 160px 8px 8px; box-shadow: 0 16px 34px rgba(160,110,150,.1);
+}
+.bg-card small { font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-pink); }
+.bg-card h3 { margin: 6px 0 8px; font-family: var(--bg-serif); font-size: 23px; letter-spacing: 3px; }
+.bg-card p { margin: 0; color: var(--bg-sub); font-size: 14.5px; }
 
-/* 靈感作品 */
-.bg-head-row { display: grid; grid-template-columns: auto 1fr; gap: 64px; align-items: end; margin-bottom: 44px; }
-.bg-head-row .bg-h2 { margin: 0; }
-.bg-head-row .bg-text { margin: 0; max-width: 560px; }
-.bg-works { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 28px; }
-.bg-work h3 { margin: 20px 0 6px; font-family: var(--bg-serif); font-size: 24px; letter-spacing: 2px; }
-.bg-work p { margin: 0; color: var(--bg-sub); font-size: 15px; }
-.bg-work .bg-shot { aspect-ratio: 1 / 1; }
+/* 靈感作品:拱門四欄(平板與手機兩欄) */
+.bg-works { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.bg-work { text-align: center; }
+.bg-work .bg-arch { aspect-ratio: 3 / 4; }
+.bg-work-no { margin: 22px 0 0; font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-pink); }
+.bg-work h3 { margin: 2px 0 6px; font-family: var(--bg-serif); font-size: 22px; letter-spacing: 3px; }
+.bg-work p:last-child { margin: 0; color: var(--bg-sub); font-size: 13.5px; line-height: 1.7; }
 
-/* 光的工藝 */
-.bg-crafts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; margin-top: 44px; }
-.bg-craft h3 { margin: 24px 0 10px; font-family: var(--bg-serif); font-size: 24px; letter-spacing: 2px; color: #fff; }
-.bg-craft p { margin: 0; color: rgba(243,237,228,.75); font-size: 15.5px; }
+/* 光的工藝:大圖 + 文字,左右交錯 */
+.bg-craft { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; align-items: center; margin-top: 50px; }
+.bg-craft--rev .bg-shot { order: 2; }
+.bg-craft-txt h3 { margin: 0 0 12px; font-family: var(--bg-serif); font-size: 26px; letter-spacing: 3px; }
+.bg-craft-txt p { margin: 0; color: var(--bg-sub); font-size: 15.5px; }
 
 /* 文字 + 大圖 兩欄 */
-.bg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.bg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
 .bg-split--rev > figure { order: -1; }
 .bg-figure { margin: 0; }
-.bg-figure img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: #fff; }
-.bg-figure--round img, .bg-figure--round .bg-pc-stage { border-radius: 50%; }
-.bg-figure figcaption { margin-top: 14px; font-size: 14.5px; color: var(--bg-sub); }
-.bg-figure figcaption b { margin-right: 12px; color: var(--bg-ink); font-family: var(--bg-serif); }
-.bg-figure--round figcaption { text-align: center; }
-.bg-figure--round figcaption b { display: block; margin: 0 0 2px; font-size: 22px; letter-spacing: 2px; }
+.bg-figure .bg-arch { aspect-ratio: 4 / 5; }
+.bg-figure figcaption { margin-top: 18px; font-size: 14.5px; color: var(--bg-sub); text-align: center; }
+.bg-figure figcaption b { margin-right: 12px; color: var(--bg-plum); font-family: var(--bg-serif); }
+.bg-figure--round figcaption b { display: block; margin: 0 0 2px; font-size: 22px; letter-spacing: 3px; }
+/* 圓形鏡片:外圈光暈 + 細金線 */
+.bg-halo { position: relative; padding: 7%; }
+.bg-halo::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--bg-gold); background: radial-gradient(circle, rgba(255,255,255,.9) 55%, rgba(255,255,255,0) 72%); }
+.bg-halo img, .bg-halo .bg-pc-stage { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; background: #fff; }
 
 /* 分頁按鈕(金蔥/框線、室內/戶外) */
-.bg-tabs { display: inline-flex; gap: 10px; margin-bottom: 22px; }
+.bg-tabs { display: inline-flex; gap: 6px; padding: 5px; margin-bottom: 24px; border-radius: 999px; background: rgba(255,255,255,.7); border: 1px solid var(--bg-line); }
 .bg-tabs button {
-  min-height: 44px; padding: 0 22px; border-radius: 999px; cursor: pointer;
-  border: 1.5px solid var(--bg-ink); background: transparent; color: var(--bg-ink);
-  font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 1px;
+  min-height: 40px; padding: 0 22px; border-radius: 999px; cursor: pointer; border: 0; background: transparent;
+  font: inherit; font-size: 14.5px; font-weight: 500; letter-spacing: 2px; color: var(--bg-mauve);
 }
-.bg-tabs button[aria-selected="true"] { background: var(--bg-dark); border-color: var(--bg-dark); color: #fff; }
+.bg-tabs button[aria-selected="true"] { background: var(--bg-grad); color: #fff; }
 
 /* 圓形色票(縮圖) */
-.bg-swatches { display: flex; flex-wrap: wrap; gap: 18px 16px; }
-.bg-swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 84px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--bg-ink); }
+.bg-swatches { display: flex; flex-wrap: wrap; gap: 18px 14px; }
+.bg-swatch { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 82px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--bg-plum); }
 .bg-swatch img {
-  width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #fff;
-  border: 2px solid transparent; outline: 1px solid var(--bg-line); outline-offset: 2px; transition: outline-color .2s;
+  width: 62px; height: 62px; border-radius: 50%; object-fit: cover; background: #fff;
+  outline: 1px solid var(--bg-line); outline-offset: 3px; transition: outline-color .2s, transform .2s;
 }
-.bg-swatch[aria-pressed="true"] img { outline: 2px solid var(--bg-ink); }
-.bg-swatch span { font-size: 13.5px; line-height: 1.35; text-align: center; }
+.bg-swatch:hover img { transform: scale(1.05); }
+.bg-swatch[aria-pressed="true"] img { outline: 1.5px solid var(--bg-pink); }
+.bg-swatch span { font-size: 13px; line-height: 1.35; text-align: center; letter-spacing: 1px; }
 
 /* 貼鑽 */
-.bg-dia { margin-top: 88px; padding-top: 64px; border-top: 1px solid var(--bg-line); }
-.bg-gems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 10px 0 0; padding: 0; list-style: none; text-align: center; }
-.bg-gems img { display: block; width: 100%; max-width: 180px; aspect-ratio: 1; margin: 0 auto 10px; border-radius: 50%; object-fit: cover; border: 2px solid var(--bg-dark); }
-.bg-gems span { font-size: 15px; letter-spacing: 1px; }
+.bg-dia { margin-top: 100px; }
+.bg-dia .bg-hand { font-size: 56px; color: var(--bg-pink); margin-bottom: 2px; }
+.bg-gems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin: 34px 0 0; padding: 0; list-style: none; text-align: center; }
+.bg-gems img {
+  display: block; width: 100%; max-width: 190px; aspect-ratio: 1; margin: 0 auto 12px; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 1px var(--bg-gold), 0 0 0 8px rgba(255,255,255,.8), 0 16px 30px rgba(160,110,150,.18);
+}
+.bg-gems span { font-family: var(--bg-serif); font-size: 16px; letter-spacing: 3px; }
 
 /* 變色:室內/戶外 */
-.bg-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.bg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .bg-chip {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 10px;
-  border-radius: 999px; border: 1.5px solid var(--bg-line); background: #fff; cursor: pointer;
-  font: inherit; font-size: 14.5px; color: var(--bg-ink);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 9px;
+  border-radius: 999px; border: 1px solid var(--bg-line); background: rgba(255,255,255,.8); cursor: pointer;
+  font: inherit; font-size: 14px; color: var(--bg-plum);
 }
-.bg-chip i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
-.bg-chip[aria-pressed="true"] { border-color: var(--bg-ink); box-shadow: inset 0 0 0 1px var(--bg-ink); }
-.bg-pc-stage { position: relative; overflow: hidden; aspect-ratio: 1 / 1; background: #fff; }
-.bg-pc-stage img { border-radius: 0 !important; }
+.bg-chip i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); }
+.bg-chip[aria-pressed="true"] { border-color: var(--bg-pink); box-shadow: inset 0 0 0 1px var(--bg-pink); background: #fff; }
+.bg-pc-stage { overflow: hidden; }
+.bg-pc-stage img { position: static !important; }
 /* 室內、沒有染色:沒有透明鏡片的實拍照,用一片淡淡的透明圓示意 */
 .bg-pc-clear {
-  position: absolute; inset: 12%; border-radius: 50%; display: none;
-  background: radial-gradient(circle at 35% 30%, #fff 0, #f4f6f8 55%, #e6eaee 100%);
-  box-shadow: inset 0 0 0 3px #d9dee4, 0 10px 30px rgba(0,0,0,.06);
+  position: absolute; inset: 8%; border-radius: 50%; display: none;
+  background: radial-gradient(circle at 35% 30%, #fff 0, #f6f4f8 55%, #ebe6ef 100%);
+  box-shadow: inset 0 0 0 3px #e3dbe6, 0 10px 30px rgba(0,0,0,.05);
 }
 .bg-pc-stage.is-clear img { visibility: hidden; }
 .bg-pc-stage.is-clear .bg-pc-clear { display: block; }
 
 /* 鏡腳:橫向滑動 */
 .bg-legs {
-  display: grid; grid-auto-flow: column; grid-auto-columns: min(420px, 78vw); gap: 18px;
-  margin-top: 36px; padding: 0 max(24px, calc((100% - 1120px) / 2)) 14px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(400px, 76vw); gap: 20px;
+  padding: 4px max(24px, calc((100% - 1120px) / 2)) 18px;
   overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 max(24px, calc((100% - 1120px) / 2));
 }
-.bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; background: #fff; scroll-snap-align: start; }
+.bg-legs figure { margin: 0; scroll-snap-align: start; padding: 10px 10px 14px; background: #fff; border-radius: 8px; box-shadow: 0 12px 28px rgba(160,110,150,.12); }
+.bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; border-radius: 4px; }
+.bg-legs figcaption { margin-top: 10px; text-align: center; font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-mauve); }
 
 /* 到店七步 */
-.bg-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 44px 0 0; padding: 0; list-style: none; text-align: left; }
-.bg-steps li { padding: 22px 20px 24px; background: #fff; border: 1px solid var(--bg-line); }
-.bg-steps b { display: block; font-family: var(--bg-script); font-size: 34px; font-weight: 500; color: var(--bg-gold); line-height: 1.2; }
-.bg-steps h3 { margin: 8px 0 6px; font-family: var(--bg-serif); font-size: 20px; letter-spacing: 1px; }
-.bg-steps p { margin: 0; font-size: 14px; color: var(--bg-sub); line-height: 1.65; }
+.bg-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.bg-steps li {
+  padding: 30px 18px 26px; background: rgba(255,255,255,.75); border: 1px solid var(--bg-line);
+  border-radius: 999px 999px 8px 8px / 120px 120px 8px 8px;
+}
+.bg-steps b {
+  display: inline-block; padding: 2px 14px; border: 1px solid var(--bg-gold); border-radius: 50%;
+  font-family: var(--bg-didot); font-style: italic; font-weight: 400; font-size: 18px; color: var(--bg-mauve);
+}
+.bg-steps h3 { margin: 12px 0 6px; font-family: var(--bg-serif); font-size: 19px; letter-spacing: 2px; }
+.bg-steps p { margin: 0; font-size: 13.5px; color: var(--bg-sub); line-height: 1.65; }
 
 /* 常見問題 */
-.bg-sec--faq { padding-top: 24px; }
-.bg-faq-wrap { max-width: 900px; }
-.bg-faq { margin-top: 28px; border-top: 1px solid var(--bg-line); }
+.bg-sec--faq { padding-top: 20px; }
+.bg-faq-wrap { max-width: 860px; }
+.bg-faq { border-top: 1px solid var(--bg-line); }
 .bg-faq details { border-bottom: 1px solid var(--bg-line); }
 .bg-faq summary {
   position: relative; list-style: none; cursor: pointer; padding: 20px 44px 20px 0;
-  font-size: 17px; font-weight: 500; letter-spacing: .5px;
+  font-size: 16.5px; font-weight: 500; letter-spacing: 1px; color: var(--bg-plum);
 }
 .bg-faq summary::-webkit-details-marker { display: none; }
-.bg-faq summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 300; color: var(--bg-gold); }
-.bg-faq details[open] summary::after { content: "×"; }
-.bg-faq details p { margin: 0 0 22px; color: var(--bg-sub); font-size: 15.5px; }
+.bg-faq summary::after { content: "+"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-family: var(--bg-didot); font-size: 26px; color: var(--bg-pink); }
+.bg-faq details[open] summary::after { content: "−"; }
+.bg-faq details p { margin: 0 0 22px; color: var(--bg-sub); font-size: 15px; }
 
 /* 結尾 */
-.bg-end { padding: 110px 0; }
-.bg-end .bg-h2 { color: #fff; }
-
-/* ---------- 手機 ---------- */
-@media (max-width: 900px) {
-  .bg-hero-grid, .bg-split, .bg-crafts { grid-template-columns: 1fr; gap: 40px; }
-  /* 手機:色票在上、照片緊接在下 —— 照片放上面的話,點色票時照片已經捲出畫面,看不到變化 */
-  .bg-split--rev > figure { order: 0; }
-  .bg-head-row { grid-template-columns: 1fr; gap: 14px; }
-  .bg-steps { grid-template-columns: repeat(2, 1fr); }
-  .bg-figure--round { max-width: 420px; margin: 0 auto; }
+.bg-end {
+  position: relative; padding: 110px 0 100px; overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 15% 20%, rgba(246,196,214,.85) 0%, transparent 70%),
+    radial-gradient(60% 70% at 85% 80%, rgba(214,200,243,.85) 0%, transparent 70%),
+    #f9ecf1;
 }
+.bg-end::before { content: ""; position: absolute; width: 900px; height: 900px; left: 50%; top: 40px; transform: translateX(-50%); border: 1px solid rgba(207,174,134,.5); border-radius: 50%; pointer-events: none; }
+.bg-end .bg-wrap { position: relative; }
+.bg-end-type { margin-bottom: 26px; }
+.bg-end-type .bg-display { font-size: clamp(44px, 7vw, 86px); }
+.bg-end-type .bg-hand { margin-top: -18px; font-size: clamp(60px, 9vw, 112px); color: var(--bg-pink); transform: rotate(-5deg); }
+
+/* ---------- 平板 ---------- */
+@media (max-width: 900px) {
+  .bg-split, .bg-craft { grid-template-columns: 1fr; gap: 36px; }
+  /* 色票在上、照片緊接在下 —— 照片放上面的話,點色票時照片已經捲出畫面,看不到變化 */
+  .bg-split--rev > figure { order: 0; }
+  .bg-craft--rev .bg-shot { order: 0; }
+  .bg-figure { max-width: 440px; margin: 0 auto; width: 100%; }
+  .bg-works { grid-template-columns: repeat(2, 1fr); gap: 36px 20px; }
+  .bg-steps { grid-template-columns: repeat(2, 1fr); }
+}
+/* ---------- 手機 ---------- */
 @media (max-width: 640px) {
   .bg-wrap { width: calc(100% - 40px); }
-  .bg-sec { padding: 72px 0; }
-  .bg-hero { padding: 48px 0 72px; }
-  .bg-subnav-in { gap: 12px; min-height: 56px; }
-  .bg-brand { font-size: 19px; }
+  .bg-sec { padding: 76px 0; }
+  .bg-hero { padding: 24px 0 72px; }
+  .bg-hero-line { width: calc(100% - 40px); font-size: 12.5px; gap: 12px; margin-bottom: 22px; }
+  .bg-hero::before { width: 480px; height: 480px; left: -330px; top: 160px; }
+  .bg-hero::after { display: none; }
+  .bg-arc-text { margin-bottom: -56px; }
+  .bg-arc-text text { font-size: 27px; letter-spacing: 3px; }
+  .bg-poster-type { margin-top: -52px; }
+  .bg-subnav-in { gap: 12px; min-height: 54px; }
+  .bg-brand { font-size: 18px; letter-spacing: 2px; }
   .bg-brand em { display: none; }
-  .bg-subnav-links { gap: 14px; }
-  .bg-subnav-links a { font-size: 14.5px; }
+  .bg-subnav-links { gap: 16px; }
+  .bg-subnav-links a { font-size: 14px; letter-spacing: 1px; }
   .bg-subnav .bg-btn--sm { display: none; }    /* 窄螢幕留給錨點連結;預約按鈕在主視覺與頁尾 */
-  .bg section[id] { scroll-margin-top: 130px; }
-  .bg-cards3 { grid-template-columns: 1fr; gap: 12px; }
-  .bg-works { grid-template-columns: 1fr; gap: 36px; }
-  .bg-gems { grid-template-columns: repeat(2, 1fr); }
-  .bg-swatch { width: 74px; }
-  .bg-swatch img { width: 58px; height: 58px; }
+  .bg section[id] { scroll-margin-top: 126px; }
+  .bg-cards3 { grid-template-columns: 1fr; gap: 14px; }
+  .bg-card { padding: 34px 20px 26px; }
+  .bg-works { gap: 30px 14px; }
+  .bg-work h3 { font-size: 18px; letter-spacing: 2px; }
+  .bg-work p:last-child { font-size: 12.5px; }
+  .bg-shot span { display: none; }              /* 手機的作品拱門太窄,拍攝說明只留標題 */
+  .bg-shot--wide span { display: block; }
+  .bg-gems { grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .bg-dia { margin-top: 76px; }
+  .bg-swatch { width: 72px; }
+  .bg-swatch img { width: 56px; height: 56px; }
+  .bg-steps li { padding: 24px 14px 20px; }
   .bg-btns .bg-btn { flex: 1 1 100%; }
 }
