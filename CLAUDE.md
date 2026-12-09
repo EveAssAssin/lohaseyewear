@@ -987,3 +987,15 @@ check (store_erpid is not null or created_at < '2026-09-14 12:00:00+08')
 ### 芽芽教學（樂活 App 內，2026-10-04）
 - `js/yaya-cloth-guide.js`（眼鏡布）、`js/yaya-case-guide.js`（眼鏡盒）、`js/yaya-custom-guide.js`（客製中心）：只在 `html.in-app` 出現，只框元素＋講話，不改頁面原本的 JS。
 - **改到 case.html／cloth.html／custom.html 的元素 id 或 class 時**，請同步改這三支裡的 `sel`（找不到的站會自動跳過，不會壞，但那一步就不見了）。
+
+## 鏡你所想・鏡片刻圖 → 加工中心（2026-12-09，App／glasses 工程方新增）
+
+- 鏡你所想線上訂製（glasses 系統）最後一步可選「鏡片刻圖」；付款＋處方通過＋加工站工單建好後，glasses 呼叫
+  edge function **`lg-engrave`**（verify_jwt=false，header `x-lg-key`＝glasses Render `LG_LAB_KEY`；這邊只存 sha256 在
+  `ext_feed_keys` name=glasses_engrave）寫一列 `cloth_designs`：`product='lens'`、`submission_id`＝glasses 訂單 id（重送不重複）、
+  `preview_url`＝位置圖、`svg_url`＝雕刻檔（只收 glasses／官網 Storage 網址）、`placement.basis='lens_front'`（vx/vy/w/h mm、rot 順時針）。
+- `cloth_designs_product_check` 已加 `lens`（`docs/lens-engrave.sql`）。原始碼 `docs/edge-functions/lg-engrave.ts`。
+- `cloth-lab.js`：`PRODUCT.lens='眼鏡鏡片'`、刻圖寬度預設＝placement.w、位置文字、EZCAD 模擬板＝鏡片大小、DXF 檔名 `lens-…`；
+  `cloth-lab.html` 多「鏡片刻圖」篩選。⚠ `cloth-admin` 的 product 白名單還沒加 `lens`（沒帶＝全部，前端自己濾），筆數是全部的數字；
+  下次照「先按 Download」流程改 cloth-admin 時順手補上。
+- 師傅要等廠商把做好的眼鏡寄回加工中心才刻（note 有寫）。

@@ -86,7 +86,16 @@
     var t = Date.parse(it.done_at);
     return !isNaN(t) && Date.now() - t < UNDO_DONE_HOURS * 3600 * 1000;
   }
-  var PRODUCT = { cloth: '眼鏡布', case: '眼鏡盒' };
+  var PRODUCT = { cloth: '眼鏡布', case: '眼鏡盒', lens: '眼鏡鏡片' };
+  /* 鏡你所想・鏡片刻圖(2026-12-09,glasses 系統經 edge function lg-engrave 送進來,product='lens')。
+     placement = { basis:'lens_front', lens:'L'|'R', vx, vy(圖中心離鏡片中心 mm,從正面看右、上為正), w, h(mm), rot(順時針度), lens_w, lens_h }
+     預覽圖(preview_url)就是給師傅的「位置圖」:鏡片輪廓＋5mm 格線＋圖案位置與尺寸。
+     要等廠商做好的眼鏡寄回加工中心才刻。 */
+  function isLens(it) { return !!(it && it.product === 'lens'); }
+  function lensWidthMm(it) {
+    var w = Number(it && it.placement && it.placement.w);
+    return Number.isFinite(w) && w > 0 ? Math.round(w * 10) / 10 : 15;
+  }
 
   /* 眼鏡盒的可雕刻範圍(mm)。盒蓋 16 × 7 cm(2026-10-04 營運更正,原以 16 × 6.5 抓):
      長邊兩端各留 2 cm、短邊上下各留約 1.25 cm(圓角與往下收的邊雷射打不到)。
@@ -313,6 +322,16 @@
      製作的人不需要知道 x=0.65,他需要知道「偏右下、約布寬的 22%」。 */
   function placeText(p, product) {
     if (!p) return '—';
+    if (product === 'lens' || p.basis === 'lens_front') {
+      var dx = Number(p.vx) || 0, dy = Number(p.vy) || 0;
+      var lt = (p.lens === 'L' ? '左片(從正面看在左邊)' : '右片(從正面看在右邊)') +
+        ',圖中心離鏡片中心 ' + (dx === 0 ? '左右置中' : (dx > 0 ? '往右 ' : '往左 ') + Math.abs(dx) + ' mm') +
+        '、' + (dy === 0 ? '上下置中' : (dy > 0 ? '往上 ' : '往下 ') + Math.abs(dy) + ' mm') +
+        ',圖寬 ' + lensWidthMm({ placement: p }) + ' mm(以位置圖為準)';
+      var lr = Math.round(Number(p.rot) || 0);
+      if (lr) lt += '　·　⟳ 順時針轉 ' + lr + '°(DXF 已含旋轉)';
+      return lt;
+    }
     var h = Number(p.x) < 0.4 ? '偏左' : Number(p.x) > 0.6 ? '偏右' : '置中';
     var v = Number(p.y) < 0.4 ? '偏上' : Number(p.y) > 0.6 ? '偏下' : '置中';
     var pct = Math.round(Number(p.scale || 0) * 100);
@@ -391,7 +410,14 @@
                預設改成 90:客人端的上限就是 9 公分(見 cloth.js 的
                MAX_ART_MM),兩邊用同一個數字。 */
             /* 眼鏡盒:預設值由客人拉的大小換算(caseWidthMm),上限是雕刻範圍寬 120。 */
-            (it.product === 'case'
+            (isLens(it)
+              ? '<label class="lab-size" title="DXF 會把刻圖縮放到這個寬度。已依客人在鏡片上拉的大小算好">' +
+                  '<span>刻圖寬度</span>' +
+                  '<input type="number" data-w="' + esc(it.id) + '" value="' + lensWidthMm(it) + '" ' +
+                    'min="2" max="60" step="0.5">' +
+                  '<em>mm(鏡片 ' + esc(String((it.placement && it.placement.lens_w) || '?')) + '×' + esc(String((it.placement && it.placement.lens_h) || '?')) + ',位置看「看大圖」)</em>' +
+                '</label>'
+              : it.product === 'case'
               ? '<label class="lab-size" title="DXF 會把刻圖縮放到這個寬度。已依客人在盒蓋上拉的大小算好">' +
                   '<span>刻圖寬度</span>' +
                   '<input type="number" data-w="' + esc(it.id) + '" value="' + caseWidthMm(it) + '" ' +
@@ -614,6 +640,10 @@
   var CLOTH_MM = 150;
 
   function boardFor(it) {
+    if (isLens(it)) {
+      var lp = it.placement || {};
+      return { w: Number(lp.lens_w) || 55, h: Number(lp.lens_h) || 45, color: '#dfe8ec', name: '鏡片', area: null };
+    }
     if (it && it.product === 'case') {
       return { w: CASE_LID_MM.w, h: CASE_LID_MM.h, color: '#a8794f', name: '盒蓋', area: CASE_AREA_MM };
     }
@@ -751,7 +781,7 @@
         Sim.rings = out.rings; Sim.w = out.widthMm; Sim.h = out.heightMm;
         Sim.name = it.design_name || '';
         Sim.board = boardFor(it);
-        Sim.place = it.placement || null;
+        Sim.place = isLens(it) ? null : (it.placement || null);   // 鏡片的位置看位置圖,模擬器只看圖形本身
         document.getElementById('simTitle').textContent =
           'EZCAD模擬器　' + Sim.name;
         document.getElementById('simBack').hidden = false;
@@ -854,7 +884,7 @@
            檔名帶上模式 —— 兩個檔案放在同一個下載資料夾裡,
            少了這個就分不出哪個是哪個,而它們長得完全一樣。 */
         a.href = url;
-        a.download = (it.product === 'case' ? 'case' : 'cloth') + '-' + shortOf(it.id) +
+        a.download = (it.product === 'case' ? 'case' : isLens(it) ? 'lens' : 'cloth') + '-' + shortOf(it.id) +
                      (out.mode === 'fill' ? '-fill' : '-outline') + '.dxf';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
