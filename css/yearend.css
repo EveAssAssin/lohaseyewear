@@ -532,6 +532,9 @@
   .ye-feat-sound { animation: yeSound 2s ease-in-out infinite; }
 }
 @keyframes yeSound { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } }
+/* banner 下方的活動影片(2026-12-09):沿用門市影片的外框,置中、限寬 */
+.ye-promo { padding: 48px 0; }
+.ye-promo .ye-feat-video { width: min(78vw, 360px); margin: 0 auto; }
 /* 影片視窗 */
 .ye-vmodal { position: fixed; inset: 0; z-index: 10060; display: grid; place-items: center; padding: 20px; background: rgba(30,10,8,.78); }
 /* ⚠ 一定要有:上面 display:grid 會蓋過 hidden 屬性,少了這行彈窗一開頁就出現、也關不掉(2026-11-22 踩到) */

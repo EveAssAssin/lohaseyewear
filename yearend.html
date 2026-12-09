@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="css/lohas-components.css">
   <link rel="stylesheet" href="css/booking-modal.css?v=20260525-1000">
   <link rel="stylesheet" href="css/booking-v2.css?v=20261112-storepick">
-  <link rel="stylesheet" href="css/yearend.css?v=20261126-fb2">
+  <link rel="stylesheet" href="css/yearend.css?v=20261209-video">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
 
@@ -81,6 +81,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a class="ye-btn ye-btn--line" href="https://www.facebook.com/lohas.eyewear.tw/" target="_blank" rel="noopener" data-ye-chat data-ye-cta="consult_hero"><i class="fa-solid fa-comment-dots"></i> 我想了解活動</a>
       </div>
       <p class="ye-fine">須先完成第一副原價配鏡取得折價券,第二副依活動規範使用;不得與其他優惠併用。<a href="#rules">活動規則</a></p>
+    </div>
+  </section>
+
+  <!-- 活動影片(2026-12-09 使用者提供,banner 正下方)。
+       原檔 22MB(8.7Mbps),壓成 CRF 24 約 3.5MB 才放上來 —— 廣告流量多半是手機。
+       做法同門市影片:捲到才下載、看得到才靜音循環播放,按鈕開視窗有聲音播放(js/yearend.js 的 initVideos) -->
+  <section class="ye-sec ye-sec--cream ye-promo" id="video">
+    <div class="ye-feat-video">
+      <video src="images/yearend/yearend-video.mp4" poster="images/yearend/yearend-video.jpg" muted loop playsinline preload="none" data-ye-autoplay aria-label="2026 年終感謝祭活動影片"></video>
+      <button type="button" class="ye-feat-sound" data-ye-video="images/yearend/yearend-video.mp4" data-ye-cta="video_promo_sound"><i class="fa-solid fa-volume-high"></i> 開聲音看完整影片</button>
     </div>
   </section>
 
