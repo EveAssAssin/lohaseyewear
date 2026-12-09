@@ -1,0 +1,229 @@
+/* =============================================================
+   美妝眼鏡一頁式主題頁(beauty-glasses.html,2026-12-09)
+   設計稿:claude.ai「鏡你所想 一頁式網站」—— 米白、淺駝、深咖三色,
+   中文標題用明體(Noto Serif TC),英文小標用義大利體(Cormorant Garamond)。
+   全部掛在 .bg 底下,不影響全站樣式。
+   ============================================================= */
+.bg {
+  --bg-cream: #f7f3ec;
+  --bg-beige: #eee5d8;
+  --bg-dark: #26211d;
+  --bg-ink: #2a2420;
+  --bg-sub: #6d6258;
+  --bg-gold: #b0915f;
+  --bg-gold-soft: #c9ab78;
+  --bg-line: #d9ccb9;
+  --bg-serif: "Noto Serif TC", "Songti TC", serif;
+  --bg-script: "Cormorant Garamond", "Times New Roman", serif;
+  padding-top: 70px;              /* 全站 header 是 fixed 70px */
+  background: var(--bg-cream);
+  color: var(--bg-ink);
+  font-family: "Noto Sans TC", system-ui, sans-serif;
+  line-height: 1.75;
+}
+.bg *, .bg *::before, .bg *::after { box-sizing: border-box; }
+.bg-wrap { width: min(1120px, 100% - 48px); margin: 0 auto; }
+.bg-center { text-align: center; }
+.bg-narrow { max-width: 760px; margin-left: auto; margin-right: auto; }
+.bg-narrow-l { max-width: 560px; }
+
+/* ---------- 文字 ---------- */
+.bg-eyebrow { margin: 0 0 22px; font-size: 14px; letter-spacing: 4px; color: var(--bg-gold); font-weight: 500; }
+.bg-eyebrow i { font-style: normal; margin: 0 6px; }
+.bg-h1 { margin: 0; font-family: var(--bg-serif); font-weight: 700; font-size: clamp(38px, 5.2vw, 60px); line-height: 1.3; letter-spacing: 2px; }
+.bg-h2 { margin: 0 0 18px; font-family: var(--bg-serif); font-weight: 700; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.35; letter-spacing: 2px; }
+.bg-h3 { margin: 0 0 12px; font-family: var(--bg-serif); font-weight: 700; font-size: 24px; letter-spacing: 1px; }
+.bg-script { margin: 0 0 10px; font-family: var(--bg-script); font-style: italic; font-size: 22px; color: var(--bg-gold); letter-spacing: .5px; }
+.bg-hero .bg-script { margin: 22px 0 26px; font-size: 24px; color: var(--bg-sub); }
+.bg-text { margin: 0 0 26px; font-size: 16.5px; color: var(--bg-sub); letter-spacing: .5px; }
+.bg-lead { margin: 0 0 34px; font-size: 17px; max-width: 560px; letter-spacing: .5px; }
+.bg-label { margin: 22px 0 10px; font-size: 14px; color: var(--bg-gold); font-weight: 500; letter-spacing: 1px; }
+.bg-note { margin: 34px 0 0; font-size: 13px; color: rgba(255,255,255,.5); }
+
+/* ---------- 按鈕 ---------- */
+.bg-btns { display: flex; flex-wrap: wrap; gap: 14px; }
+.bg-btns--center { justify-content: center; }
+.bg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 32px; border-radius: 999px; border: 1.5px solid transparent;
+  font-size: 16px; font-weight: 700; letter-spacing: 2px; text-decoration: none; cursor: pointer;
+  transition: transform .2s, background .2s, color .2s;
+}
+.bg-btn:hover { transform: translateY(-2px); }
+.bg-btn--dark { background: var(--bg-dark); color: #fff; }
+.bg-btn--line { background: transparent; color: var(--bg-ink); border-color: var(--bg-ink); }
+.bg-btn--line:hover { background: var(--bg-ink); color: #fff; }
+.bg-btn--gold { background: var(--bg-gold-soft); color: var(--bg-dark); }
+.bg-btn--sm { min-height: 42px; padding: 0 22px; font-size: 15px; letter-spacing: 1px; }
+
+/* ---------- 頁內導覽 ---------- */
+.bg-subnav { position: sticky; top: 70px; z-index: 50; background: rgba(247,243,236,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--bg-line); }
+.bg-subnav-in { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+.bg-brand { font-family: var(--bg-serif); font-weight: 700; font-size: 22px; color: var(--bg-ink); text-decoration: none; letter-spacing: 2px; white-space: nowrap; }
+.bg-brand em { margin-left: 10px; font-family: var(--bg-script); font-weight: 400; font-size: 17px; color: var(--bg-gold); letter-spacing: 0; }
+.bg-subnav-links { display: flex; gap: 26px; margin-left: auto; }
+.bg-subnav-links a { color: var(--bg-ink); text-decoration: none; font-size: 15.5px; letter-spacing: 1px; }
+.bg-subnav-links a:hover { color: var(--bg-gold); }
+/* 錨點跳轉時讓開全站 header + 頁內導覽 */
+.bg section[id] { scroll-margin-top: 140px; }
+
+/* ---------- 區塊 ---------- */
+.bg-sec { padding: 96px 0; }
+.bg-sec--beige { background: var(--bg-beige); }
+.bg-sec--dark { background: var(--bg-dark); color: #f3ede4; }
+.bg-sec--dark .bg-text { color: rgba(243,237,228,.75); }
+.bg-sec--dark .bg-script { color: var(--bg-gold-soft); }
+
+/* 主視覺 */
+.bg-hero { padding: 80px 0 96px; }
+.bg-hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+
+/* 待拍攝的照片空位 */
+.bg-shot {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  aspect-ratio: 4 / 5; padding: 24px; text-align: center;
+  border: 1.5px dashed var(--bg-line); border-radius: 4px; background: var(--bg-beige); color: var(--bg-sub);
+}
+.bg-shot i { font-size: 26px; color: var(--bg-gold); margin-bottom: 6px; }
+.bg-shot b { font-size: 15px; color: var(--bg-ink); letter-spacing: 1px; }
+.bg-shot span { font-size: 13.5px; line-height: 1.7; }
+.bg-shot--hero { aspect-ratio: 4 / 5; }
+.bg-shot--dark { aspect-ratio: 16 / 10; background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.2); color: rgba(243,237,228,.65); }
+.bg-shot--dark b { color: #e9dcc6; }
+
+/* 設計理念三卡 */
+.bg-cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+.bg-card { padding: 34px 20px; background: var(--bg-cream); }
+.bg-card h3 { margin: 0 0 8px; font-family: var(--bg-serif); font-size: 24px; letter-spacing: 2px; }
+.bg-card p { margin: 0; color: var(--bg-sub); font-size: 15px; }
+
+/* 靈感作品 */
+.bg-head-row { display: grid; grid-template-columns: auto 1fr; gap: 64px; align-items: end; margin-bottom: 44px; }
+.bg-head-row .bg-h2 { margin: 0; }
+.bg-head-row .bg-text { margin: 0; max-width: 560px; }
+.bg-works { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 28px; }
+.bg-work h3 { margin: 20px 0 6px; font-family: var(--bg-serif); font-size: 24px; letter-spacing: 2px; }
+.bg-work p { margin: 0; color: var(--bg-sub); font-size: 15px; }
+.bg-work .bg-shot { aspect-ratio: 1 / 1; }
+
+/* 光的工藝 */
+.bg-crafts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; margin-top: 44px; }
+.bg-craft h3 { margin: 24px 0 10px; font-family: var(--bg-serif); font-size: 24px; letter-spacing: 2px; color: #fff; }
+.bg-craft p { margin: 0; color: rgba(243,237,228,.75); font-size: 15.5px; }
+
+/* 文字 + 大圖 兩欄 */
+.bg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.bg-split--rev > figure { order: -1; }
+.bg-figure { margin: 0; }
+.bg-figure img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: #fff; }
+.bg-figure--round img, .bg-figure--round .bg-pc-stage { border-radius: 50%; }
+.bg-figure figcaption { margin-top: 14px; font-size: 14.5px; color: var(--bg-sub); }
+.bg-figure figcaption b { margin-right: 12px; color: var(--bg-ink); font-family: var(--bg-serif); }
+.bg-figure--round figcaption { text-align: center; }
+.bg-figure--round figcaption b { display: block; margin: 0 0 2px; font-size: 22px; letter-spacing: 2px; }
+
+/* 分頁按鈕(金蔥/框線、室內/戶外) */
+.bg-tabs { display: inline-flex; gap: 10px; margin-bottom: 22px; }
+.bg-tabs button {
+  min-height: 44px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--bg-ink); background: transparent; color: var(--bg-ink);
+  font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 1px;
+}
+.bg-tabs button[aria-selected="true"] { background: var(--bg-dark); border-color: var(--bg-dark); color: #fff; }
+
+/* 圓形色票(縮圖) */
+.bg-swatches { display: flex; flex-wrap: wrap; gap: 18px 16px; }
+.bg-swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 84px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--bg-ink); }
+.bg-swatch img {
+  width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #fff;
+  border: 2px solid transparent; outline: 1px solid var(--bg-line); outline-offset: 2px; transition: outline-color .2s;
+}
+.bg-swatch[aria-pressed="true"] img { outline: 2px solid var(--bg-ink); }
+.bg-swatch span { font-size: 13.5px; line-height: 1.35; text-align: center; }
+
+/* 貼鑽 */
+.bg-dia { margin-top: 88px; padding-top: 64px; border-top: 1px solid var(--bg-line); }
+.bg-gems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 10px 0 0; padding: 0; list-style: none; text-align: center; }
+.bg-gems img { display: block; width: 100%; max-width: 180px; aspect-ratio: 1; margin: 0 auto 10px; border-radius: 50%; object-fit: cover; border: 2px solid var(--bg-dark); }
+.bg-gems span { font-size: 15px; letter-spacing: 1px; }
+
+/* 變色:室內/戶外 */
+.bg-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.bg-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 10px;
+  border-radius: 999px; border: 1.5px solid var(--bg-line); background: #fff; cursor: pointer;
+  font: inherit; font-size: 14.5px; color: var(--bg-ink);
+}
+.bg-chip i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+.bg-chip[aria-pressed="true"] { border-color: var(--bg-ink); box-shadow: inset 0 0 0 1px var(--bg-ink); }
+.bg-pc-stage { position: relative; overflow: hidden; aspect-ratio: 1 / 1; background: #fff; }
+.bg-pc-stage img { border-radius: 0 !important; }
+/* 室內、沒有染色:沒有透明鏡片的實拍照,用一片淡淡的透明圓示意 */
+.bg-pc-clear {
+  position: absolute; inset: 12%; border-radius: 50%; display: none;
+  background: radial-gradient(circle at 35% 30%, #fff 0, #f4f6f8 55%, #e6eaee 100%);
+  box-shadow: inset 0 0 0 3px #d9dee4, 0 10px 30px rgba(0,0,0,.06);
+}
+.bg-pc-stage.is-clear img { visibility: hidden; }
+.bg-pc-stage.is-clear .bg-pc-clear { display: block; }
+
+/* 鏡腳:橫向滑動 */
+.bg-legs {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(420px, 78vw); gap: 18px;
+  margin-top: 36px; padding: 0 max(24px, calc((100% - 1120px) / 2)) 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 max(24px, calc((100% - 1120px) / 2));
+}
+.bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; background: #fff; scroll-snap-align: start; }
+
+/* 到店七步 */
+.bg-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 44px 0 0; padding: 0; list-style: none; text-align: left; }
+.bg-steps li { padding: 22px 20px 24px; background: #fff; border: 1px solid var(--bg-line); }
+.bg-steps b { display: block; font-family: var(--bg-script); font-size: 34px; font-weight: 500; color: var(--bg-gold); line-height: 1.2; }
+.bg-steps h3 { margin: 8px 0 6px; font-family: var(--bg-serif); font-size: 20px; letter-spacing: 1px; }
+.bg-steps p { margin: 0; font-size: 14px; color: var(--bg-sub); line-height: 1.65; }
+
+/* 常見問題 */
+.bg-sec--faq { padding-top: 24px; }
+.bg-faq-wrap { max-width: 900px; }
+.bg-faq { margin-top: 28px; border-top: 1px solid var(--bg-line); }
+.bg-faq details { border-bottom: 1px solid var(--bg-line); }
+.bg-faq summary {
+  position: relative; list-style: none; cursor: pointer; padding: 20px 44px 20px 0;
+  font-size: 17px; font-weight: 500; letter-spacing: .5px;
+}
+.bg-faq summary::-webkit-details-marker { display: none; }
+.bg-faq summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 300; color: var(--bg-gold); }
+.bg-faq details[open] summary::after { content: "×"; }
+.bg-faq details p { margin: 0 0 22px; color: var(--bg-sub); font-size: 15.5px; }
+
+/* 結尾 */
+.bg-end { padding: 110px 0; }
+.bg-end .bg-h2 { color: #fff; }
+
+/* ---------- 手機 ---------- */
+@media (max-width: 900px) {
+  .bg-hero-grid, .bg-split, .bg-crafts { grid-template-columns: 1fr; gap: 40px; }
+  /* 手機:色票在上、照片緊接在下 —— 照片放上面的話,點色票時照片已經捲出畫面,看不到變化 */
+  .bg-split--rev > figure { order: 0; }
+  .bg-head-row { grid-template-columns: 1fr; gap: 14px; }
+  .bg-steps { grid-template-columns: repeat(2, 1fr); }
+  .bg-figure--round { max-width: 420px; margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .bg-wrap { width: calc(100% - 40px); }
+  .bg-sec { padding: 72px 0; }
+  .bg-hero { padding: 48px 0 72px; }
+  .bg-subnav-in { gap: 12px; min-height: 56px; }
+  .bg-brand { font-size: 19px; }
+  .bg-brand em { display: none; }
+  .bg-subnav-links { gap: 14px; }
+  .bg-subnav-links a { font-size: 14.5px; }
+  .bg-subnav .bg-btn--sm { display: none; }    /* 窄螢幕留給錨點連結;預約按鈕在主視覺與頁尾 */
+  .bg section[id] { scroll-margin-top: 130px; }
+  .bg-cards3 { grid-template-columns: 1fr; gap: 12px; }
+  .bg-works { grid-template-columns: 1fr; gap: 36px; }
+  .bg-gems { grid-template-columns: repeat(2, 1fr); }
+  .bg-swatch { width: 74px; }
+  .bg-swatch img { width: 58px; height: 58px; }
+  .bg-btns .bg-btn { flex: 1 1 100%; }
+}
