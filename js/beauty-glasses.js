@@ -292,6 +292,26 @@
   })();
   else if (subs.length) { addEventListener('scroll', reqScroll, { passive: true }); runScroll(); }
 
+  /* ---------- 鏡腳縮圖列的左右箭頭(12-10 使用者:不要捲軸橫桿,改箭頭) ----------
+     一次捲一張卡片寬;捲到頭的那一側箭頭隱藏。觸控板與手指滑動照樣能捲,箭頭會跟著更新。 */
+  (function () {
+    var strip = $('.bg-legs'), wrap = strip && strip.parentNode; if (!strip || !wrap.classList.contains('bg-legs-wrap')) return;
+    var prev = $('.bg-legs-nav--prev', wrap), next = $('.bg-legs-nav--next', wrap);
+    function step() { var f = $('figure', strip); return f ? f.getBoundingClientRect().width + parseFloat(getComputedStyle(strip).columnGap || 20) : strip.clientWidth * .8; }
+    function upd() {
+      var max = strip.scrollWidth - strip.clientWidth - 2;
+      prev.disabled = strip.scrollLeft <= 2;
+      next.disabled = strip.scrollLeft >= max;
+    }
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-bg-legs-step]'); if (!b) return;
+      strip.scrollBy({ left: step() * +b.getAttribute('data-bg-legs-step'), behavior: 'smooth' });
+    });
+    strip.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    upd();
+  })();
+
   /* ---------- 三扇窗的手電筒:滑鼠就是光源,照到哪裡亮哪裡(2026-12-10 使用者要求) ----------
      每扇窗用「自己座標系」裡的滑鼠位置畫光,所以光圈滑過窗與窗之間的空隙時是連續的。
      只認滑鼠(pointerType === 'mouse'),手機手指拖過不會留下一團光。 */

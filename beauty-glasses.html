@@ -26,12 +26,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:url" content="https://www.lohasglasses.com/beauty-glasses.html">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+TC:wght@300;500;700&family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+TC:wght@300;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/lohas-tokens.css">
   <link rel="stylesheet" href="css/lohas-base.css">
   <link rel="stylesheet" href="css/lohas-components.css">
-  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261210-motionall">
+  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261210-legsnav">
   <!-- 3D(js/beauty-glasses-3d.js)用的 three.js。版本跟門市 3D 設計系統一致;CDN 載不到時 3D 不跑,畫面照舊是照片 -->
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.0/build/index.module.js","three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js"}}</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -322,10 +322,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="bg-leg3d" data-bg3d="leg">
         <p class="bg-leg3d-hint bg-3d-keep">左右拖曳轉動・點箭頭或下方照片換一款</p>
         <div class="bg-leg3d-info bg-3d-keep" aria-live="polite"><b data-bg-leg-no>No. 01</b><span data-bg-leg-meta></span></div>
-        <button class="bg-leg3d-nav bg-leg3d-nav--prev bg-3d-keep" type="button" data-bg-leg-step="-1" aria-label="上一款鏡腳">‹</button>
-        <button class="bg-leg3d-nav bg-leg3d-nav--next bg-3d-keep" type="button" data-bg-leg-step="1" aria-label="下一款鏡腳">›</button>
+        <button class="bg-leg3d-nav bg-leg3d-nav--prev bg-3d-keep" type="button" data-bg-leg-step="-1" aria-label="上一款鏡腳"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="bg-leg3d-nav bg-leg3d-nav--next bg-3d-keep" type="button" data-bg-leg-step="1" aria-label="下一款鏡腳"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
+    <!-- 縮圖列:不顯示捲軸,用左右箭頭換頁(2026-12-10 使用者要求);觸控板、手指滑動照樣能捲 -->
+    <div class="bg-legs-wrap">
+    <button class="bg-leg3d-nav bg-legs-nav bg-legs-nav--prev" type="button" data-bg-legs-step="-1" aria-label="往左看更多鏡腳"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="bg-leg3d-nav bg-legs-nav bg-legs-nav--next" type="button" data-bg-legs-step="1" aria-label="往右看更多鏡腳"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="bg-legs" tabindex="0" aria-label="十款鏡腳，可左右滑動">
       <figure data-leg="001"><img src="images/beauty-glasses/leg-001.jpg" alt="鏡腳 001" width="960" height="536" loading="lazy"><figcaption>No. 01</figcaption></figure>
       <figure data-leg="002"><img src="images/beauty-glasses/leg-002.jpg" alt="鏡腳 002" width="960" height="536" loading="lazy"><figcaption>No. 02</figcaption></figure>
@@ -337,6 +341,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <figure data-leg="008"><img src="images/beauty-glasses/leg-008.jpg" alt="鏡腳 008" width="960" height="536" loading="lazy"><figcaption>No. 08</figcaption></figure>
       <figure data-leg="009"><img src="images/beauty-glasses/leg-009.jpg" alt="鏡腳 009" width="960" height="536" loading="lazy"><figcaption>No. 09</figcaption></figure>
       <figure data-leg="010"><img src="images/beauty-glasses/leg-010.jpg" alt="鏡腳 010" width="960" height="536" loading="lazy"><figcaption>No. 10</figcaption></figure>
+    </div>
     </div>
   </section>
 
@@ -401,7 +406,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="site-footer"></div>
 
 <script src="js/layout.js?v=20261012-noapptrack"></script>
-<script src="js/beauty-glasses.js?v=20261210-motionall"></script>
+<script src="js/beauty-glasses.js?v=20261210-legsnav"></script>
 <script type="module" src="js/beauty-glasses-3d.js?v=20261210-motionall"></script>
 </body>
 </html>

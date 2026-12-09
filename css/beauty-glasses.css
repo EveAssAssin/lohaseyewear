@@ -4,7 +4,7 @@
    - 粉、紫、奶油白的柔和漸層底,細金線
    - 拱門形相框、橢圓編號章(#01)、沿拱門彎曲的英文
    - 英文大字用 Italiana 做粉紫漸層字,小點綴用 Cormorant Garamond 斜體(12-10 起不再用手寫體)
-   - 中文標題用明體細字重(Noto Serif TC 300),短句用霞鶩文楷 TC,內文黑體
+   - 中文標題用明體細字重(Noto Serif TC 300),詩句般的短句也用它,內文黑體
    全部掛在 .bg 底下,不影響全站樣式。
    ============================================================= */
 .bg {
@@ -19,10 +19,12 @@
   --bg-gold: #cfae86;
   --bg-line: #ead7e0;
   --bg-grad: linear-gradient(100deg, #d78fb0 0%, #c495c8 45%, #9f8ad6 100%);
-  /* 中文字(2026-12-10 換):標題用思源宋體的細字重 300(仿 justfont 蘭陽明體那種清秀感);
-     詩句般的短句用霞鶩文楷 TC(仿雲嵐楷書)。兩套都是 OFL 免費商用,由 Google Fonts 分片載入 */
+  /* 中文字(2026-12-10 換):標題用思源宋體的細字重 300(仿 justfont 蘭陽明體那種清秀感),
+     OFL 免費商用,由 Google Fonts 分片載入 */
   --bg-serif: "Noto Serif TC", "Songti TC", serif;
-  --bg-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", var(--bg-serif);
+  /* 原本是霞鶩文楷(手寫楷書),12-10 使用者說「字體不對」—— 跟標題的思源宋體細字放一起像換了一套字。
+     改回同一套宋體細字重;用到 --bg-kai 的地方都要配 font-weight: 300 */
+  --bg-kai: var(--bg-serif);
   /* 英文(2026-12-10 換,使用者照建議選定):
      大標題(Beauty Glasses、各區英文大字)用 Italiana —— 極細修長,跟細字重中文標題最搭;它沒有斜體,不要加 italic(會變成假斜體)。
      小點綴(Diamond Cut、Look 01、#01 這類斜體)與大寫小標用 Cormorant Garamond。
@@ -284,7 +286,15 @@
   display: grid; grid-auto-flow: column; grid-auto-columns: min(400px, 76vw); gap: 20px;
   padding: 4px max(24px, calc((100% - 1120px) / 2)) 18px;
   overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 max(24px, calc((100% - 1120px) / 2));
+  scrollbar-width: none;   /* 12-10 使用者:不要橫桿,改用左右箭頭(.bg-legs-nav) */
 }
+.bg-legs::-webkit-scrollbar { display: none; }
+.bg-legs-wrap { position: relative; }
+/* 箭頭放在內容區兩側的留白裡;螢幕不夠寬時退到畫面邊緣、疊在照片上 */
+.bg-legs-wrap .bg-legs-nav { top: calc(50% - 8px); }   /* 對準照片中間(下面還有一行編號) */
+.bg-legs-nav--prev { left: max(8px, calc((100% - 1120px) / 2 - 64px)); }
+.bg-legs-nav--next { right: max(8px, calc((100% - 1120px) / 2 - 64px)); }
+.bg-legs-nav[disabled] { opacity: 0; pointer-events: none; }
 .bg-legs figure { margin: 0; scroll-snap-align: start; padding: 10px 10px 14px; background: #fff; border-radius: 8px; box-shadow: 0 12px 28px rgba(160,110,150,.12); }
 .bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; border-radius: 4px; }
 .bg-legs figcaption { margin-top: 10px; text-align: center; font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-mauve); }
@@ -318,11 +328,13 @@
 /* 鏡腳 3D 旋轉木馬(沒有 3D 時不出現):十款排成一圈,正前方那一款下方顯示資訊 */
 .bg-leg3d { display: none; }
 .bg-leg3d.has-3d {
-  display: block; aspect-ratio: 2 / 1; margin: 0 0 26px; border-radius: 12px; overflow: hidden;
-  background:
-    radial-gradient(46% 22% at 50% 80%, rgba(224,170,198,.28) 0%, rgba(224,170,198,0) 100%),
-    radial-gradient(80% 120% at 50% 0%, #fff 0%, #fbf1f5 55%, #f1e6f3 100%);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 20px 44px rgba(160,110,150,.16);
+  display: block; aspect-ratio: 2 / 1; margin: 0 0 26px; overflow: hidden;
+  /* 12-10 使用者要求不要底色:拿掉白底卡片與陰影,直接浮在區塊背景上。
+     左右兩端淡出,轉到邊上的鏡腳才不會被硬生生切掉(只淡 3D 畫面,箭頭不淡) */
+}
+.bg-leg3d.has-3d .bg-3d-cv {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
 }
 .bg-leg3d-hint { position: absolute; left: 0; right: 0; top: 16px; margin: 0; text-align: center; font-size: 13px; color: var(--bg-sub); letter-spacing: 1px; }
 .bg-leg3d-info { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
@@ -334,8 +346,10 @@
   position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px; padding: 0;
   border: 1px solid rgba(201,163,106,.55); border-radius: 50%; background: rgba(255,255,255,.78);
   color: var(--bg-mauve); font-size: 26px; line-height: 40px; cursor: pointer; pointer-events: auto;
-  box-shadow: 0 6px 16px rgba(160,110,150,.16); transition: background .2s, transform .2s;
+  box-shadow: 0 6px 16px rgba(160,110,150,.16); transition: background .2s, transform .2s, opacity .3s;
+  display: flex; align-items: center; justify-content: center;
 }
+.bg-leg3d-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .bg-leg3d-nav:hover { background: #fff; transform: scale(1.06); }
 .bg-leg3d-nav:focus-visible { outline: 2px solid var(--bg-pink); outline-offset: 2px; }
 .bg-leg3d-nav--prev { left: 18px; }
@@ -393,7 +407,7 @@
 }
 .bg-end-en { margin: 18px 0 14px; font-size: clamp(30px, 3.6vw, 42px); }
 .bg-end-en i { font-family: var(--bg-script); font-style: italic; font-size: 1.1em; color: var(--bg-pink); -webkit-text-fill-color: var(--bg-pink); margin-left: 4px; }
-.bg-end-text { margin: 0 0 32px; font-family: var(--bg-kai); font-size: 18px; color: var(--bg-sub); line-height: 1.9; letter-spacing: 1px; }
+.bg-end-text { margin: 0 0 32px; font-family: var(--bg-kai); font-weight: 300; font-size: 18px; color: var(--bg-sub); line-height: 1.9; letter-spacing: 1px; }
 .bg-end .bg-note { margin-top: 26px; }
 
 /* ---------- 平板 ---------- */
@@ -494,7 +508,7 @@
 .bg-tint-track li.is-active { opacity: 1; transform: translateX(10px); }
 .bg-tint-track b { font-family: var(--bg-serif); font-weight: 300; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.3; letter-spacing: 6px; color: color-mix(in srgb, var(--c) 70%, #4b3448); }
 .bg-tint-track b::before { content: ""; display: block; width: 56px; height: 4px; margin-bottom: 16px; border-radius: 4px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 25%, #fff)); }
-.bg-tint-track p { margin: 8px 0 0; font-family: var(--bg-kai); font-size: 18px; letter-spacing: 1px; color: var(--bg-sub); }
+.bg-tint-track p { margin: 8px 0 0; font-family: var(--bg-kai); font-weight: 300; font-size: 18px; letter-spacing: 1px; color: var(--bg-sub); }
 /* 背景跟著色系變(--tint 由 js 換;@property 讓它能漸變) */
 .bg-motion .bg-tintsec { transition: --tint .9s ease; }
 .bg-motion .bg-tintsec [data-bg-tint-cap] { display: none; }   /* 色名已經在右邊一個一個捲上來,鏡片下方不再重複 */
@@ -514,7 +528,7 @@
 .bg-pc-step { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; opacity: .28; transition: opacity .45s; }
 .bg-pc-step.is-active { opacity: 1; }
 .bg-pc-step b { font-family: var(--bg-serif); font-weight: 300; font-size: clamp(28px, 3.2vw, 40px); letter-spacing: 6px; color: var(--bg-plum); }
-.bg-pc-step p { margin: 8px 0 0; font-family: var(--bg-kai); font-size: 18px; letter-spacing: 1px; color: var(--bg-sub); }
+.bg-pc-step p { margin: 8px 0 0; font-family: var(--bg-kai); font-weight: 300; font-size: 18px; letter-spacing: 1px; color: var(--bg-sub); }
 
 /* ④ 橫向畫廊 */
 .bg-hscroll { width: min(1120px, 100% - 48px); margin: 0 auto; }
@@ -534,7 +548,7 @@
 .bg-portal .bg-portal-3d.has-3d { position: absolute; inset: 0; }
 .bg-portal-txt {
   position: absolute; left: 0; right: 0; bottom: 10%; z-index: 2; margin: 0; text-align: center; pointer-events: none;
-  font-family: var(--bg-kai); font-weight: 400; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.6; letter-spacing: 4px; color: var(--bg-plum);
+  font-family: var(--bg-kai); font-weight: 300; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.6; letter-spacing: 4px; color: var(--bg-plum);
   opacity: clamp(0, calc(1 - (var(--p, 0) - .1) * 4), 1);
 }
 .bg-portal-fade { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: var(--bg-cream); opacity: clamp(0, calc((var(--p, 0) - .62) * 3.4), 1); }
