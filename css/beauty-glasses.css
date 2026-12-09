@@ -281,16 +281,32 @@
 .bg-shot--wide.has-3d { border: 0; background: radial-gradient(110% 90% at 30% 15%, #6e5170 0%, #3d2c40 55%, #251a28 100%); box-shadow: 0 24px 50px rgba(75,52,72,.28); }
 .bg-arch--white.has-3d { background: radial-gradient(90% 70% at 50% 40%, #fff 0%, #f8eef4 65%, #efe3f1 100%); }
 .bg-gem-v.has-3d { background: radial-gradient(circle at 40% 35%, #fff 0%, #f9edf3 60%, #ecdff1 100%); }
-/* 鏡腳 3D 展示台(沒有 3D 時不出現) */
+/* 鏡腳 3D 旋轉木馬(沒有 3D 時不出現):十款排成一圈,正前方那一款下方顯示資訊 */
 .bg-leg3d { display: none; }
 .bg-leg3d.has-3d {
-  display: block; aspect-ratio: 21 / 8; margin: 0 0 26px; border-radius: 12px; overflow: hidden;
-  background: radial-gradient(80% 120% at 50% 0%, #fff 0%, #fbf1f5 55%, #f1e6f3 100%);
+  display: block; aspect-ratio: 2 / 1; margin: 0 0 26px; border-radius: 12px; overflow: hidden;
+  background:
+    radial-gradient(46% 22% at 50% 80%, rgba(224,170,198,.28) 0%, rgba(224,170,198,0) 100%),
+    radial-gradient(80% 120% at 50% 0%, #fff 0%, #fbf1f5 55%, #f1e6f3 100%);
   box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 20px 44px rgba(160,110,150,.16);
 }
-.bg-leg3d-cap { position: absolute; left: 26px; bottom: 18px; margin: 0; display: flex; align-items: baseline; gap: 14px; }
-.bg-leg3d-cap b { font-family: var(--bg-didot); font-style: italic; font-weight: 400; font-size: 24px; color: var(--bg-mauve); }
-.bg-leg3d-cap span { font-size: 13px; color: var(--bg-sub); letter-spacing: 1px; }
+.bg-leg3d-hint { position: absolute; left: 0; right: 0; top: 16px; margin: 0; text-align: center; font-size: 13px; color: var(--bg-sub); letter-spacing: 1px; }
+.bg-leg3d-info { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.bg-leg3d-info b { font-family: var(--bg-didot); font-style: italic; font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--bg-mauve); }
+.bg-leg3d-info span { font-size: 14px; color: var(--bg-plum); letter-spacing: 1.5px; }
+.bg-leg3d-info.is-in { animation: bg-leg-in .45s ease both; }
+@keyframes bg-leg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.bg-leg3d-nav {
+  position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px; padding: 0;
+  border: 1px solid rgba(201,163,106,.55); border-radius: 50%; background: rgba(255,255,255,.78);
+  color: var(--bg-mauve); font-size: 26px; line-height: 40px; cursor: pointer; pointer-events: auto;
+  box-shadow: 0 6px 16px rgba(160,110,150,.16); transition: background .2s, transform .2s;
+}
+.bg-leg3d-nav:hover { background: #fff; transform: scale(1.06); }
+.bg-leg3d-nav:focus-visible { outline: 2px solid var(--bg-pink); outline-offset: 2px; }
+.bg-leg3d-nav--prev { left: 18px; }
+.bg-leg3d-nav--next { right: 18px; }
+@media (prefers-reduced-motion: reduce) { .bg-leg3d-info.is-in { animation: none; } }
 .bg-legs figure[role="button"] { cursor: pointer; transition: box-shadow .2s, transform .2s; }
 .bg-legs figure[role="button"]:hover { transform: translateY(-3px); }
 .bg-legs figure[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg-pink), 0 12px 28px rgba(160,110,150,.18); }
@@ -359,7 +375,7 @@
   .bg-steps-wrap.has-3d { grid-template-columns: 1fr; gap: 22px; }
   .bg-steps-wrap.has-3d .bg-steps-3d { top: 138px; z-index: 3; width: min(100%, 42vh); margin: 0 auto; }
   .bg-steps-wrap.has-3d .bg-steps li.is-active { transform: none; }
-  .bg-leg3d.has-3d { aspect-ratio: 16 / 9; }
+  .bg-leg3d.has-3d { aspect-ratio: 4 / 3; }
 }
 /* ---------- 手機 ---------- */
 @media (max-width: 640px) {
@@ -392,8 +408,14 @@
   .bg-steps li { padding: 24px 14px 20px; }
   .bg-steps-wrap.has-3d .bg-steps-3d { top: 132px; }
   .bg-steps-wrap.has-3d .bg-steps li { padding: 16px 18px; column-gap: 14px; }
-  .bg-leg3d-cap { left: 16px; bottom: 12px; }
-  .bg-leg3d-cap span { display: none; }
+  .bg-leg3d.has-3d { aspect-ratio: 1 / 1; }
+  .bg-leg3d-hint { top: 12px; font-size: 12px; }
+  .bg-leg3d-info { bottom: 14px; }
+  .bg-leg3d-info b { font-size: 24px; }
+  .bg-leg3d-info span { font-size: 13px; letter-spacing: 1px; }
+  .bg-leg3d-nav { width: 38px; height: 38px; margin-top: -19px; font-size: 22px; line-height: 34px; }
+  .bg-leg3d-nav--prev { left: 10px; }
+  .bg-leg3d-nav--next { right: 10px; }
   .bg-end { padding: 76px 0 64px; }
   .bg-end-card { padding: 58px 22px 40px; border-radius: 200px 200px 12px 12px / 150px 150px 12px 12px; }
   .bg-end-text br { display: none; }

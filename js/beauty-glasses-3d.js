@@ -782,30 +782,77 @@ const SPECS = {
     };
     return '可拖曳旋轉的變色鏡片 3D 模型,切換室內與戶外會看到鏡片轉色';
   },
-  /* 鏡腳:點下方照片換一款,側面慢慢轉 */
+  /* 鏡腳:十款排成一圈的 3D 旋轉木馬。轉到正前方的那一款放大、下方顯示資訊;
+     拖曳 / 箭頭 / 點下方照片都能轉;沒人操作時每 3.5 秒自動換下一款 */
   leg(v) {
-    const holder = new THREE.Group(); v.root.add(holder);
-    const cap = v.el.querySelector('[data-bg-leg-cap]');
-    let cur = null;
-    const show = code => {
-      if (cur) { holder.remove(cur); disposeTree(cur); }
-      cur = buildTemple(code); const L = cur.userData.len; cur.position.set(0, 14, L / 2); holder.add(cur);   // 鉸鏈 y=0、耳彎往下約 28 mm → 往上 14 置中
-      if (cap) cap.textContent = 'No. ' + code.slice(1);
-      document.querySelectorAll('.bg-legs [data-leg]').forEach(f => f.setAttribute('aria-pressed', String(f.getAttribute('data-leg') === code)));
-      v.dirty = true;
-    };
-    document.querySelectorAll('.bg-legs [data-leg]').forEach(f => {
-      f.setAttribute('role', 'button'); f.setAttribute('tabindex', '0');
-      const go = () => show(f.getAttribute('data-leg'));
-      f.addEventListener('click', go);
-      f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    const figs = [...document.querySelectorAll('.bg-legs [data-leg]')];
+    const codes = figs.map(f => f.getAttribute('data-leg'));
+    const N = codes.length, STEP = Math.PI * 2 / N, R = 270;   // 相鄰兩款的弦長 2R·sin(π/N) ≈ 167 > 鏡腳長 146,不會互撞
+    const AUTO = 3.5, IDLE = 8;
+    const ring = new THREE.Group(); v.root.add(ring);
+    const slots = codes.map((code, i) => {
+      const slot = new THREE.Group(), a = i * STEP;
+      slot.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); slot.rotation.y = a;   // 側面朝外
+      const tp = buildTemple(code), L = tp.userData.len;
+      const inner = new THREE.Group(); inner.rotation.y = Math.PI / 2;                // 鏡腳長軸轉成左右向
+      tp.position.set(0, 14, L / 2); inner.add(tp); slot.add(inner);                   // 長度置中;鉸鏈 y=0、耳彎往下約 28 → 往上 14
+      ring.add(slot); return slot;
     });
-    show('001');
-    holder.rotation.y = Math.PI / 2;
+    // 正前方那一款的資訊:編號、型號、長度,以及下方照片圖說上原本就有的標註(例如「鈦」)
+    const no = v.el.querySelector('[data-bg-leg-no]'), meta = v.el.querySelector('[data-bg-leg-meta]'), info = v.el.querySelector('.bg-leg3d-info');
+    const tagOf = f => ((f.querySelector('figcaption') || {}).textContent || '').replace(/^\s*No\.\s*\d+\s*/, '').trim();
+    let idx = 0, ang = 0, front = -1, lastT = 0, touched = -1e9, nextAuto = 0;
+    const mod = n => ((n % N) + N) % N;
+    const setFront = k => {
+      if (k === front) return; front = k;
+      const code = codes[k], leg = LEGS.find(l => l.code === code), tag = tagOf(figs[k]);
+      if (no) no.textContent = 'No. ' + code.slice(1);
+      if (meta) meta.textContent = [leg && leg.name, leg && leg.len + ' mm', tag].filter(Boolean).join('・');
+      if (info) { info.classList.remove('is-in'); void info.offsetWidth; info.classList.add('is-in'); }
+      figs.forEach((f, i) => f.setAttribute('aria-pressed', String(i === k)));
+    };
+    const goTo = k => { idx += ((mod(k - idx) + N / 2) % N) - N / 2; touched = lastT; v.dirty = true; };   // 走最短的方向
+    figs.forEach((f, i) => {
+      f.setAttribute('role', 'button'); f.setAttribute('tabindex', '0');
+      f.addEventListener('click', () => goTo(i));
+      f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(i); } });
+    });
+    v.el.querySelectorAll('[data-bg-leg-step]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation(); idx += +b.getAttribute('data-bg-leg-step'); touched = lastT; v.dirty = true;
+    }));
+    v.el.addEventListener('pointerdown', () => { touched = 1e9; });                  // 拖曳中不自動轉
+    setFront(0);
     v.sparkle = .8;
-    fit(v, 0, 0, 0, 88, 24);
-    v.update = t => { holder.rotation.y = Math.PI / 2 + (REDUCE ? -.25 : Math.sin(t * .4) * .35 - .2) + v.user.y; holder.rotation.x = .1 + Math.sin(t * .3) * .08 + v.user.x; };
-    return '可拖曳旋轉的鏡腳 3D 模型,點下方照片換一款';
+    // 鏡頭:從前上方斜看整圈,正前方那一款大約佔畫面寬的六成
+    const cam = v.camera; cam.fov = 22; let lastSize = '';
+    // el:鏡頭往下看的角度;ty/tz:注視點。這組讓正前方那一款落在畫面中間略下、最後方那一款在上緣附近(投影實算過)
+    const C = v.cfg = { hw: 92, wide: 1.25, el: .25, ty: -.5, tz: 0 };
+    const place = () => {
+      const asp = v.w / v.h, tv = Math.tan(cam.fov * Math.PI / 360), th = tv * asp;
+      const D = C.hw / Math.min(th, tv * C.wide);   // 手機:正前方約佔八成寬;寬螢幕最多佔一半,兩側才看得到圓環
+      cam.aspect = asp; cam.position.set(0, D * Math.sin(C.el), R + D * Math.cos(C.el));
+      cam.lookAt(0, D * Math.sin(C.el) * C.ty, R * C.tz); cam.near = 10; cam.far = D + R * 3; cam.updateProjectionMatrix();
+    };
+    v.replace = () => { lastSize = ''; };
+    v.update = t => {
+      lastT = t;
+      if (v.w + 'x' + v.h !== lastSize) { lastSize = v.w + 'x' + v.h; place(); }
+      const drag = v.el.classList.contains('is-drag');
+      if (!drag && touched === 1e9) touched = t;                                       // 剛放開:從現在起算閒置
+      if (!drag && v.user.y) { ang -= v.user.y * .6; idx = Math.round(ang / STEP); v.user.y = 0; v.user.x = 0; }   // 放開後吸附到最近一款
+      if (!REDUCE && !drag && t - touched > IDLE && t > nextAuto) { idx++; nextAuto = t + AUTO; }
+      if (t - touched <= IDLE) nextAuto = t + AUTO;
+      const goal = idx * STEP, disp = drag ? ang - v.user.y * .6 : (ang += (goal - ang) * (REDUCE ? 1 : .09));
+      ring.rotation.y = -disp;
+      setFront(mod(Math.round(disp / STEP)));
+      slots.forEach((s, i) => {
+        const c = Math.cos(i * STEP - disp), k = Math.max(0, c);
+        s.scale.setScalar(.72 + .38 * k * k * k);                                     // 越靠正前方越大
+        s.position.y = REDUCE ? 0 : k * k * Math.sin(t * 1.3) * 1.6;                  // 正前方那一款輕輕浮動
+      });
+      return drag || Math.abs(goal - ang) > 1e-3;
+    };
+    return '十款鏡腳排成一圈的 3D 旋轉展示,可拖曳轉動,正前方那一款會顯示型號與長度';
   },
   /* 到店七步:捲到哪一步,模型就做到哪一步 */
   build(v) {

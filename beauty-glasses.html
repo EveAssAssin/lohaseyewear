@@ -31,7 +31,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="css/lohas-tokens.css">
   <link rel="stylesheet" href="css/lohas-base.css">
   <link rel="stylesheet" href="css/lohas-components.css">
-  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261210-3d">
+  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261210-legring">
   <!-- 3D(js/beauty-glasses-3d.js)用的 three.js。版本跟門市 3D 設計系統一致;CDN 載不到時 3D 不跑,畫面照舊是照片 -->
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.0/build/index.module.js","three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js"}}</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -285,9 +285,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h2 class="bg-h2">最後，選一雙鏡腳</h2>
         <p class="bg-text bg-narrow">十款鏡腳，有細緻的金屬線條，也有輕量的鈦材款。從側面看，是整副眼鏡的個性。</p>
       </header>
-      <!-- 3D 鏡腳展示台：只有 3D 能用時才出現；點下方照片換一款 -->
+      <!-- 3D 鏡腳旋轉木馬：十款排成一圈，正前方那一款顯示資訊；只有 3D 能用時才出現 -->
       <div class="bg-leg3d" data-bg3d="leg">
-        <p class="bg-leg3d-cap bg-3d-keep"><b data-bg-leg-cap>No. 01</b><span>拖曳旋轉・點下方照片換一款</span></p>
+        <p class="bg-leg3d-hint bg-3d-keep">左右拖曳轉動・點箭頭或下方照片換一款</p>
+        <div class="bg-leg3d-info bg-3d-keep" aria-live="polite"><b data-bg-leg-no>No. 01</b><span data-bg-leg-meta></span></div>
+        <button class="bg-leg3d-nav bg-leg3d-nav--prev bg-3d-keep" type="button" data-bg-leg-step="-1" aria-label="上一款鏡腳">‹</button>
+        <button class="bg-leg3d-nav bg-leg3d-nav--next bg-3d-keep" type="button" data-bg-leg-step="1" aria-label="下一款鏡腳">›</button>
       </div>
     </div>
     <div class="bg-legs" tabindex="0" aria-label="十款鏡腳，可左右滑動">
@@ -365,6 +368,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script src="js/layout.js?v=20261012-noapptrack"></script>
 <script src="js/beauty-glasses.js?v=20261209-beauty2"></script>
-<script type="module" src="js/beauty-glasses-3d.js?v=20261210-3d"></script>
+<script type="module" src="js/beauty-glasses-3d.js?v=20261210-legring"></script>
 </body>
 </html>
