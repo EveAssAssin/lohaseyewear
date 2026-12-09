@@ -89,17 +89,8 @@
 .bg-btn--line:hover { background: #fff; }
 .bg-btn--sm { min-height: 40px; padding: 0 22px; font-size: 14.5px; letter-spacing: 2px; box-shadow: none; }
 
-/* ---------- 頁內導覽 ---------- */
-.bg-subnav { position: sticky; top: 70px; z-index: 50; background: rgba(252,246,244,.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--bg-line); }
-.bg-subnav-in { display: flex; align-items: center; gap: 24px; min-height: 60px; }
-.bg-brand { display: inline-flex; align-items: baseline; font-family: var(--bg-serif); font-weight: 500; font-size: 20px; color: var(--bg-plum); text-decoration: none; letter-spacing: 4px; white-space: nowrap; }
-.bg-subnav-links a, .bg-subnav .bg-btn { white-space: nowrap; }
-@media (max-width: 900px) { .bg-brand em { display: none; } }   /* 窄螢幕留空間給錨點連結 */
-.bg-brand em { margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--bg-gold); font-family: var(--bg-didot); font-style: normal; font-weight: 500; font-size: 13px; color: var(--bg-mauve); letter-spacing: 3px; text-transform: uppercase; }
-.bg-subnav-links { display: flex; gap: 28px; margin-left: auto; }
-.bg-subnav-links a { color: var(--bg-mauve); text-decoration: none; font-size: 15px; letter-spacing: 2px; }
-.bg-subnav-links a:hover { color: var(--bg-pink); }
-.bg section[id] { scroll-margin-top: 136px; }   /* 錨點跳轉時讓開全站 header + 頁內導覽 */
+/* 頁內導覽 2026-12-10 拿掉了(使用者要求),上方只剩全站 header 70px */
+.bg section[id] { scroll-margin-top: 80px; }   /* 錨點跳轉時讓開全站 header */
 
 /* ---------- 區塊底色:柔和漸層 ---------- */
 .bg-sec { position: relative; padding: 100px 0; }
@@ -130,7 +121,8 @@
 
 .bg-poster { position: relative; width: min(460px, 86vw); margin: 0 auto; text-align: center; }
 .bg-poster > .bg-oval { position: relative; z-index: 2; background: rgba(255,255,255,.35); }
-.bg-arc-text { display: block; width: 112%; margin: 10px -6% -70px; overflow: visible; position: relative; z-index: 2; }
+/* 12-10 使用者要求往下移、貼近拱門:上下各加 36px,版面總高不變 */
+.bg-arc-text { display: block; width: 112%; margin: 46px -6% -106px; overflow: visible; position: relative; z-index: 2; }
 .bg-arc-text text { font-family: var(--bg-caps); font-weight: 600; font-size: 25px; letter-spacing: 5px; fill: #c98aa8; }
 
 /* 拱門相框 */
@@ -166,15 +158,49 @@
   background: linear-gradient(160deg, #fff7f9, #f2eaf8);
 }
 
-/* 設計理念三卡(拱門頂) */
-.bg-cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 50px; }
+/* 設計理念三卡:跟主視覺同一款拱門窗(半圓頂、白邊 + 半透明外框、粉紫漸層),2026-12-10 使用者指定 */
+.bg-cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 56px; }
 .bg-card {
-  padding: 46px 22px 34px; background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.9);
-  border-radius: 999px 999px 8px 8px / 160px 160px 8px 8px; box-shadow: 0 16px 34px rgba(160,110,150,.1);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;
+  aspect-ratio: 4 / 5; padding: 30% 22px 10%;   /* 從同一高度開始排,三扇的編號與標題才會對齊 */
+  border-radius: 999px 999px 6px 6px / 999px 999px 6px 6px;
+  background: radial-gradient(60% 42% at 50% 30%, rgba(255,255,255,.85), rgba(255,255,255,0) 70%),
+              linear-gradient(180deg, #f9e3ec 0%, #f3e6f3 55%, #ebe2f6 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 9px rgba(255,255,255,.35), 0 24px 50px rgba(160,110,150,.16);
 }
-.bg-card small { font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-pink); }
-.bg-card h3 { margin: 6px 0 8px; font-family: var(--bg-serif); font-size: 23px; letter-spacing: 3px; }
-.bg-card p { margin: 0; color: var(--bg-sub); font-size: 14.5px; }
+.bg-card small {
+  display: inline-block; padding: 2px 16px; margin-bottom: 14px; border: 1px solid var(--bg-gold); border-radius: 50%;
+  font-family: var(--bg-didot); font-style: italic; font-size: 16px; color: var(--bg-pink);
+}
+.bg-card h3 { margin: 0 0 10px; font-family: var(--bg-serif); font-size: 26px; letter-spacing: 4px; }
+.bg-card p { margin: 0; color: var(--bg-sub); font-size: 14.5px; line-height: 1.8; }
+/* 手電筒(12-10 使用者要求):滑鼠是光源,照到哪裡亮哪裡。--mx/--my 由 beauty-glasses.js 寫入,
+   是「滑鼠在這扇窗裡的位置」,所以光圈滑過窗與窗之間是連續的。
+   - 窗外:.bg-cards3::before 一圈很淡的光暈,照在背景上
+   - 窗內:::before 亮光;沒被照到的地方微微變暗,光才看得出來
+   - 窗框:::after 只畫邊框那一圈(mask 挖空),靠近游標那一段框線發金光
+   光用 opacity 開關 —— 漸層本身不能做轉場 */
+.bg-cards3 { position: relative; }
+.bg-cards3::before {
+  content: ""; position: absolute; inset: -120px; pointer-events: none; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(240px circle at calc(var(--mx, -999px) + 120px) calc(var(--my, -999px) + 120px), rgba(255,255,255,1), rgba(255,232,242,.6) 40%, rgba(255,255,255,0) 72%);
+}
+.bg-card { position: relative; }
+.bg-card::before, .bg-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s;
+}
+.bg-card::before {
+  background: radial-gradient(150px circle at var(--mx, -999px) var(--my, -999px), rgba(255,255,255,1), rgba(255,250,252,.95) 25%, rgba(255,226,240,.55) 50%, rgba(255,226,240,0) 78%),
+              linear-gradient(rgba(110,70,120,.12), rgba(110,70,120,.12));
+}
+.bg-card::after {
+  padding: 2px;
+  background: radial-gradient(140px circle at var(--mx, -999px) var(--my, -999px), rgba(201,150,80,1), rgba(240,170,205,.9) 45%, rgba(255,255,255,0) 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.bg-card > * { position: relative; z-index: 1; }
+.bg-cards3.is-lit::before, .bg-cards3.is-lit .bg-card::before, .bg-cards3.is-lit .bg-card::after { opacity: 1; }
 
 /* 靈感作品:拱門四欄(平板與手機兩欄) */
 .bg-works { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
@@ -322,7 +348,7 @@
 .bg-steps-3d { display: none; }
 .bg-steps-wrap.has-3d { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; text-align: left; }
 .bg-steps-wrap.has-3d .bg-steps-3d {
-  display: block; position: sticky; top: 150px; aspect-ratio: 1; overflow: hidden;
+  display: block; position: sticky; top: 100px; aspect-ratio: 1; overflow: hidden;
   border-radius: 999px 999px 10px 10px / 999px 999px 10px 10px;
   background: linear-gradient(180deg, #f9e3ec 0%, #f3e6f3 55%, #ebe2f6 100%);
   box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 9px rgba(255,255,255,.35), 0 24px 50px rgba(160,110,150,.18);
@@ -381,7 +407,7 @@
   .bg-steps { grid-template-columns: repeat(2, 1fr); }
   /* 窄螢幕:模型黏在上方,步驟從下面捲上來 */
   .bg-steps-wrap.has-3d { grid-template-columns: 1fr; gap: 22px; }
-  .bg-steps-wrap.has-3d .bg-steps-3d { top: 138px; z-index: 3; width: min(100%, 42vh); margin: 0 auto; }
+  .bg-steps-wrap.has-3d .bg-steps-3d { top: 80px; z-index: 3; width: min(100%, 42vh); margin: 0 auto; }
   .bg-steps-wrap.has-3d .bg-steps li.is-active { transform: none; }
   .bg-leg3d.has-3d { aspect-ratio: 4 / 3; }
 }
@@ -392,18 +418,12 @@
   .bg-hero { padding: 24px 0 72px; }
   .bg-hero-line { width: calc(100% - 40px); font-size: 12.5px; gap: 12px; margin-bottom: 22px; }
   .bg-hero::before { display: none; }
-  .bg-arc-text { margin-bottom: -56px; }
+  .bg-arc-text { margin-top: 34px; margin-bottom: -80px; }
   .bg-arc-text text { font-size: 27px; letter-spacing: 3px; }
   .bg-poster-type { margin-top: -52px; }
-  .bg-subnav-in { gap: 12px; min-height: 54px; }
-  .bg-brand { font-size: 18px; letter-spacing: 2px; }
-  .bg-brand em { display: none; }
-  .bg-subnav-links { gap: 16px; }
-  .bg-subnav-links a { font-size: 14px; letter-spacing: 1px; }
-  .bg-subnav .bg-btn--sm { display: none; }    /* 窄螢幕留給錨點連結;預約按鈕在主視覺與頁尾 */
-  .bg section[id] { scroll-margin-top: 126px; }
-  .bg-cards3 { grid-template-columns: 1fr; gap: 14px; }
-  .bg-card { padding: 34px 20px 26px; }
+  .bg-cards3 { grid-template-columns: 1fr; gap: 30px; }
+  /* 手機一張一列:窗戶收窄、不鎖比例,免得三扇大窗佔掉三個螢幕 */
+  .bg-card { width: min(100%, 280px); margin: 0 auto; aspect-ratio: auto; padding: 92px 20px 34px; }
   .bg-works { gap: 30px 14px; }
   .bg-work h3 { font-size: 18px; letter-spacing: 2px; }
   .bg-work p:last-child { font-size: 12.5px; }
@@ -414,7 +434,6 @@
   .bg-swatch { width: 72px; }
   .bg-swatch img { width: 56px; height: 56px; }
   .bg-steps li { padding: 24px 14px 20px; }
-  .bg-steps-wrap.has-3d .bg-steps-3d { top: 132px; }
   .bg-steps-wrap.has-3d .bg-steps li { padding: 16px 18px; column-gap: 14px; }
   .bg-leg3d.has-3d { aspect-ratio: 1 / 1; }
   .bg-leg3d-hint { top: 12px; font-size: 12px; }
@@ -433,10 +452,10 @@
 /* =============================================================
    捲動特效(2026-12-10,使用者要 1～8 全做)
    js/beauty-glasses.js 在 <main> 加 .bg-motion 才生效;「減少動態」的人沒有 .bg-motion,維持上面原本的版面。
-   黏住的區塊從 --bg-top 開始黏(全站 header 70 + 頁內導覽 60;手機 54)。
+   黏住的區塊從 --bg-top 開始黏(全站 header 70;頁內導覽 12-10 已拿掉)。
    ① 拆解圖 ② 捲動換色 ③ 太陽升起 ④ 橫向畫廊 ⑤ 鑽進鏡片 ⑥ 景深亮點 ⑦ 大字填色 ⑧ 照片揭幕
    ============================================================= */
-.bg { --bg-top: 130px; }
+.bg { --bg-top: 70px; }
 @property --tint { syntax: '<color>'; inherits: true; initial-value: #e8a0b0; }
 
 /* ① 拆解圖(只有 3D 能用時才出現) */
@@ -576,7 +595,6 @@
   .bg-motion .bg-hscroll .bg-works { gap: 24px; }
 }
 @media (max-width: 640px) {
-  .bg { --bg-top: 124px; }
   .bg-parts-tags span { top: -13px; left: 24px; padding: 3px 10px; font-size: 13px; letter-spacing: 1px; }
   .bg-parts-tags span::before { width: 18px; }
   .bg-parts-tags li.is-left span { right: 24px; }

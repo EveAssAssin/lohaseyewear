@@ -63,8 +63,8 @@
   function onScroll(fn) { subs.push(fn); }
   function runScroll() { queued = false; for (var i = 0; i < subs.length; i++) subs[i](); }
   function reqScroll() { if (!queued) { queued = true; requestAnimationFrame(runScroll); } }
-  // 黏住的區塊從哪裡開始黏(全站 header 70 + 頁內導覽;CSS 的 --bg-top)
-  function topOff() { return parseFloat(getComputedStyle(MAIN).getPropertyValue('--bg-top')) || 130; }
+  // 黏住的區塊從哪裡開始黏(全站 header 70;CSS 的 --bg-top)
+  function topOff() { return parseFloat(getComputedStyle(MAIN).getPropertyValue('--bg-top')) || 70; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function capHTML(name, cap) { return '<b>' + esc(name) + '</b>' + esc(cap || ''); }
   function press(list, el) { $$('[aria-pressed]', list).forEach(function (b) { b.setAttribute('aria-pressed', String(b === el)); }); }
@@ -288,6 +288,33 @@
     if (/[?&]debug3d\b/.test(location.search)) window.__bgScroll = runScroll;   // 除錯用
   })();
   else if (subs.length) { addEventListener('scroll', reqScroll, { passive: true }); runScroll(); }
+
+  /* ---------- 三扇窗的手電筒:滑鼠就是光源,照到哪裡亮哪裡(2026-12-10 使用者要求) ----------
+     每扇窗用「自己座標系」裡的滑鼠位置畫光,所以光圈滑過窗與窗之間的空隙時是連續的。
+     只認滑鼠(pointerType === 'mouse'),手機手指拖過不會留下一團光。 */
+  (function () {
+    var wrap = $('.bg-cards3'); if (!wrap) return;
+    var zone = wrap.closest('section') || wrap, cards = $$('.bg-card', wrap), px = 0, py = 0, raf = 0;
+    function paint() {
+      raf = 0;
+      var w = wrap.getBoundingClientRect();
+      wrap.style.setProperty('--mx', (px - w.left).toFixed(1) + 'px');
+      wrap.style.setProperty('--my', (py - w.top).toFixed(1) + 'px');
+      cards.forEach(function (c) {
+        var r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (px - r.left).toFixed(1) + 'px');
+        c.style.setProperty('--my', (py - r.top).toFixed(1) + 'px');
+      });
+    }
+    zone.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      px = e.clientX; py = e.clientY;
+      if (!raf) raf = requestAnimationFrame(paint);
+      wrap.classList.add('is-lit');
+    });
+    zone.addEventListener('pointerleave', function () { wrap.classList.remove('is-lit'); });
+    addEventListener('scroll', function () { if (wrap.classList.contains('is-lit') && !raf) raf = requestAnimationFrame(paint); }, { passive: true });
+  })();
 
   /* ---------- 追蹤:按鈕點擊 ---------- */
   document.addEventListener('click', function (e) {
