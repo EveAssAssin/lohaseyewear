@@ -62,6 +62,9 @@
 }
 .bg-kicker { margin: 0 0 14px; font-size: 14px; letter-spacing: 5px; color: var(--bg-mauve); }
 .bg-h1 { margin: 0 0 22px; font-family: var(--bg-serif); font-weight: 300; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.35; letter-spacing: 4px; color: var(--bg-plum); }
+/* 主視覺標題一行不換行、放大(12-10 使用者要求)。12 個字含標點:字級跟著螢幕寬走,
+   375 手機約 24px 剛好塞得下,桌機最大 72px */
+.bg-h1--one { white-space: nowrap; font-size: clamp(22px, 6.4vw, 72px); letter-spacing: .08em; line-height: 1.25; }
 .bg-h2 { margin: 0 0 18px; font-family: var(--bg-serif); font-weight: 300; font-size: clamp(27px, 3vw, 36px); line-height: 1.4; letter-spacing: 4px; color: var(--bg-plum); }
 .bg-h3 { margin: 0 0 12px; font-family: var(--bg-serif); font-weight: 500; font-size: 24px; letter-spacing: 2px; }
 .bg h3 { font-weight: 500; }
