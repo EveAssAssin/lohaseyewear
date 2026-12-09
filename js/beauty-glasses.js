@@ -48,6 +48,23 @@
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- 捲動特效的開關(2026-12-10) ----------
+     系統設定「減少動態」的人不開(網址加 ?motion=1 可強制,測試用)。
+     開的時候 <main> 加 .bg-motion,所有捲動版面的 CSS 都掛在它底下 —— 沒開就是原本的版面。 */
+  var MAIN = $('.bg');
+  var MOTION = !!MAIN && 'IntersectionObserver' in window &&
+    (!matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]motion=1\b/.test(location.search));
+  if (MOTION) MAIN.classList.add('bg-motion');
+  var NARROW = matchMedia('(max-width: 900px)');
+  // 捲動時要更新的東西,一幀只算一次
+  var subs = [], queued = false;
+  function onScroll(fn) { subs.push(fn); }
+  function runScroll() { queued = false; for (var i = 0; i < subs.length; i++) subs[i](); }
+  function reqScroll() { if (!queued) { queued = true; requestAnimationFrame(runScroll); } }
+  // 黏住的區塊從哪裡開始黏(全站 header 70 + 頁內導覽;CSS 的 --bg-top)
+  function topOff() { return parseFloat(getComputedStyle(MAIN).getPropertyValue('--bg-top')) || 130; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function capHTML(name, cap) { return '<b>' + esc(name) + '</b>' + esc(cap || ''); }
   function press(list, el) { $$('[aria-pressed]', list).forEach(function (b) { b.setAttribute('aria-pressed', String(b === el)); }); }
@@ -99,6 +116,40 @@
       img.src = IMG + 'tint-' + t.id + '.jpg'; img.alt = t.name + '染色鏡片';
       cap.innerHTML = capHTML(t.name, t.cap);
     });
+
+    /* 捲動版:九個色名一個一個捲上來,捲到哪一色就「代按」那一顆色票(照片、說明、3D 都跟著換),
+       區塊背景跟著色系變(CSS 的 --tint)。自己點色票 → 捲到那一色,兩邊保持一致。 */
+    var track = $('[data-bg-tint-track]'), sec = $('#color');
+    if (!MOTION || !track) return;
+    track.innerHTML = TINT.map(function (t, i) {
+      return '<li data-i="' + i + '" style="--c:' + t.hex + '"><b>' + esc(t.name) + '</b><p>' + esc(t.cap) + '</p></li>';
+    }).join('');
+    track.hidden = false;
+    var items = $$('li', track), swatches = $$('.bg-swatch', list), cur = 0, byScroll = false, lock = -1, lockT = 0;
+    function mark(i) {
+      sec.style.setProperty('--tint', TINT[i].hex);
+      items.forEach(function (li, k) { li.classList.toggle('is-active', k === i); });
+    }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var i = +e.target.getAttribute('data-i');
+        if (lock >= 0 && Date.now() < lockT && i !== lock) return;   // 點色票後自動捲動的途中,不要一路換過去
+        lock = -1;
+        if (i === cur) return;
+        cur = i; byScroll = true; swatches[i].click(); byScroll = false;
+      });
+    }, { rootMargin: NARROW.matches ? '-60% 0px -36% 0px' : '-46% 0px -46% 0px' });   // 手機:鏡片黏在上半部,下半部那一行算「目前這一色」
+    items.forEach(function (li) { io.observe(li); });
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('.bg-swatch'); if (!b) return;
+      var i = +b.getAttribute('data-i'); mark(i);
+      if (byScroll) return;
+      cur = i; lock = i; lockT = Date.now() + 1500;
+      var r = items[i].getBoundingClientRect(), y = r.top + r.height / 2 - innerHeight * (NARROW.matches ? .62 : .5);
+      scrollTo({ top: scrollY + y, behavior: 'smooth' });
+    });
+    mark(0);
   })();
 
   /* ---------- 變色:室內 / 戶外 ----------
@@ -146,7 +197,97 @@
       var b = e.target.closest('.bg-chip'); if (!b) return; press(tintEl, b); S.tint = +b.getAttribute('data-i'); draw();
     });
     draw();
+
+    /* 捲動版:進度(0～1)寫在 #photochromic 的 bgP 給 3D 讀;過一半就代按「戶外」、退回來代按「室內」。
+       --sun 給 CSS 做背景的暖光。室內/戶外按鈕在捲動版藏起來(捲動就是開關) */
+    var track = $('[data-bg-pc-track]'), sec = $('#photochromic');
+    if (!MOTION || !track) return;
+    track.hidden = false;
+    var tabs = $$('[data-bg-pc-where]'), steps = $$('.bg-pc-step', track);
+    onScroll(function () {
+      var r = track.getBoundingClientRect(), a = innerHeight * (NARROW.matches ? .8 : .58);
+      var p = clamp((a - r.top) / r.height, 0, 1), s = clamp((p - .28) / .44, 0, 1);
+      sec.bgP = p;
+      sec.style.setProperty('--sun', (s * s * (3 - 2 * s)).toFixed(3));
+      var w = p >= .5 ? 'out' : 'in';
+      steps.forEach(function (el) { el.classList.toggle('is-active', el.getAttribute('data-pc') === w); });
+      if (w !== S.where) tabs.filter(function (b) { return b.getAttribute('data-bg-pc-where') === w; })[0].click();
+    });
   })();
+
+  /* ================= 其他捲動特效(只在 .bg-motion 時) ================= */
+  if (MOTION) (function () {
+    /* 黏住的區塊:捲過了幾成 → el.bgP 與 CSS 的 --p(拆解圖、鑽進鏡片、橫向畫廊用) */
+    $$('[data-bg-pin]').forEach(function (el) {
+      onScroll(function () {
+        var r = el.getBoundingClientRect(), top = topOff(), span = r.height - (innerHeight - top);
+        var p = span > 0 ? clamp((top - r.top) / span, 0, 1) : 0;
+        el.bgP = p; el.style.setProperty('--p', p.toFixed(4));
+      });
+    });
+
+    /* 橫向畫廊:黏住的高度 = 一個畫面 + 卡片要橫移的距離;往下捲多少,卡片就往左移多少 */
+    $$('[data-bg-hscroll]').forEach(function (el) {
+      var stick = el.firstElementChild, track = $('.bg-works', el), dist = 0;
+      function measure() {
+        // 左右各留 (畫面寬 − 卡片寬)/2:第一張從正中間出發、最後一張停在正中間(3D 依離中心多遠決定轉幾度)
+        var card = track.firstElementChild, side = Math.max(20, (stick.clientWidth - card.offsetWidth) / 2);
+        track.style.paddingLeft = track.style.paddingRight = side + 'px';
+        dist = Math.max(0, track.scrollWidth - stick.clientWidth);
+        el.style.height = (innerHeight - topOff() + dist) + 'px';
+      }
+      measure(); addEventListener('resize', function () { measure(); reqScroll(); }); addEventListener('load', measure);
+      onScroll(function () { track.style.transform = 'translate3d(' + (-(el.bgP || 0) * dist).toFixed(1) + 'px,0,0)'; });
+    });
+
+    /* 景深視差:亮點分前中後三層,捲動時離得越近的動得越快 */
+    $$('[data-bg-glints]').forEach(function (box, bi) {
+      var s = 9 + bi * 31; function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+      var layers = [{ f: .1, n: 9, a: 6, b: 10 }, { f: .28, n: 7, a: 10, b: 16 }, { f: .55, n: 4, a: 16, b: 26 }].map(function (o, li) {
+        var L = document.createElement('div'); L.className = 'bg-glints-l bg-glints-l' + li;
+        for (var k = 0; k < o.n; k++) {
+          var g = document.createElement('i');
+          g.style.left = (rnd() * 100).toFixed(1) + '%'; g.style.top = (rnd() * 100).toFixed(1) + '%';
+          g.style.setProperty('--s', (o.a + rnd() * (o.b - o.a)).toFixed(1) + 'px');
+          g.style.animationDelay = (-rnd() * 5).toFixed(2) + 's';
+          L.appendChild(g);
+        }
+        box.appendChild(L); o.L = L; return o;
+      });
+      onScroll(function () {
+        var r = box.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
+        var c = r.top + r.height / 2 - innerHeight / 2;
+        layers.forEach(function (o) { o.L.style.transform = 'translate3d(0,' + (-c * o.f).toFixed(1) + 'px,0)'; });
+      });
+    });
+
+    /* 大字填色:標題捲進畫面時由淡轉深(中文標題)、由左往右揭開(英文大字)。--r 0～1 */
+    var heads = $$('.bg-h2, .bg-en');
+    onScroll(function () {
+      var vh = innerHeight;
+      heads.forEach(function (h) {
+        var r = h.getBoundingClientRect(); if (r.bottom < -80 || r.top > vh + 80) return;
+        h.style.setProperty('--r', clamp((vh * .92 - r.top) / (vh * .36), 0, 1).toFixed(3));
+      });
+    });
+
+    /* 照片揭幕:照片與展示框捲進畫面時由下往上掀開,裡面的畫面同時從放大縮回 */
+    var rvSel = '.bg-cards3 .bg-card, .bg-work .bg-arch, .bg-shot--wide, .bg-figure .bg-arch, .bg-figure .bg-halo, .bg-gem-v, .bg-legs figure, .bg-leg3d, .bg-end-card';
+    var rvIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rvIO.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    $$(rvSel).forEach(function (el) {
+      var sib = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.classList.add('bg-rv'); el.style.setProperty('--d', ((sib % 4) * .09).toFixed(2) + 's');
+      rvIO.observe(el);
+    });
+
+    addEventListener('scroll', reqScroll, { passive: true });
+    addEventListener('resize', reqScroll);
+    runScroll();
+    if (/[?&]debug3d\b/.test(location.search)) window.__bgScroll = runScroll;   // 除錯用
+  })();
+  else if (subs.length) { addEventListener('scroll', reqScroll, { passive: true }); runScroll(); }
 
   /* ---------- 追蹤:按鈕點擊 ---------- */
   document.addEventListener('click', function (e) {

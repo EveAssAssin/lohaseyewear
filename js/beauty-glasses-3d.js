@@ -41,6 +41,11 @@ renderer.toneMappingExposure = 1.05;
 const pmrem = new THREE.PMREMGenerator(renderer);
 const ENV = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+// 捲動特效開著嗎(js/beauty-glasses.js 在 <main> 加 .bg-motion;減少動態的人沒有)。
+// 它負責算捲動進度,寫在黏住區塊的 el.bgP(0～1);這支只讀
+const SCROLLFX = !!document.querySelector('.bg.bg-motion');
+const pinOf = el => el.closest('[data-bg-pin]');
 const keep = g => { g.userData.keep = true; return g; };   // 共用的幾何,重建時不要釋放
 
 /* ---------------- 材質(不用 transmission:多個畫面共用一個渲染器時它會出錯,也比較吃效能) ---------------- */
@@ -359,7 +364,8 @@ function applyDesign(lens, D = {}) {
   paint(lens, D.paint, true);
   if (facets) addFacets(lens, geo, facets);
   lens.add(new THREE.LineSegments(edges || fd.edges || (fd.edges = keep(new THREE.EdgesGeometry(fd.base, 30))), edgeLineMat));
-  if (D.edge) { lens.add(new THREE.Mesh(edgeBand(fd), edgeMat(D.edge))); if (D.edge.kind === 'glitter') lens.add(edgeSparkles(fd, D.edge.hex)); }
+  const tag = (o, part) => { o.userData.part = part; return o; };   // 拆解圖用:每個零件是哪一類
+  if (D.edge) { lens.add(tag(new THREE.Mesh(edgeBand(fd), edgeMat(D.edge)), 'edge')); if (D.edge.kind === 'glitter') lens.add(tag(edgeSparkles(fd, D.edge.hex), 'edge')); }
   let gi = 0;
   for (const it of items) {
     if (it.type === 'cut') { const run = chordPoints(fd, it); if (run.length > 1) lens.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(run), cutLineMat)); }
@@ -368,16 +374,16 @@ function applyDesign(lens, D = {}) {
       if (reg) {
         const pts = reg.arc.concat(reg.edge.map(([x, y]) => [x * .995, y * .995]));
         const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))); g.translate(0, 0, reg.zb + .04);
-        lens.add(new THREE.Mesh(g, edgeMat(D.edge)));
-        if (D.edge && D.edge.kind === 'glitter') lens.add(arcSparkles(reg, D.edge.hex));
-        lens.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(reg.arc.map(([x, y]) => new THREE.Vector3(x, y, frontZ(x, y) + .03))), cutLineMat));
+        const fill = tag(new THREE.Mesh(g, edgeMat(D.edge)), 'arc'); fill.userData.anchor = reg.arc[Math.floor(reg.arc.length / 2)].concat(reg.zb); lens.add(fill);
+        if (D.edge && D.edge.kind === 'glitter') lens.add(tag(arcSparkles(reg, D.edge.hex), 'arc'));
+        lens.add(tag(new THREE.Line(new THREE.BufferGeometry().setFromPoints(reg.arc.map(([x, y]) => new THREE.Vector3(x, y, frontZ(x, y) + .03))), cutLineMat), 'arc'));
       }
     }
     if (it.type === 'dia') {
       const grp = gemObject(it.color, gi++), nn = surfN(it.pos[0], it.pos[1]);
       grp.position.set(it.pos[0], it.pos[1], frontZ(it.pos[0], it.pos[1])).addScaledVector(nn, .05);
       grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nn); grp.scale.setScalar((it.size || 2.2) / 2);
-      lens.add(grp);
+      lens.add(tag(grp, 'gem'));
     }
   }
 }
@@ -575,7 +581,8 @@ function newView(el, key) {
   const host = el.closest('[data-bg3d-host]'); if (host) host.classList.add('has-3d');
   const scene = new THREE.Scene(); scene.environment = ENV;
   const v = { el, key, cv, ctx: cv.getContext('2d'), scene, camera: new THREE.PerspectiveCamera(30, 1, 1, 5000), root: new THREE.Group(),
-    w: 0, h: 0, near: false, built: false, dirty: true, anim: true, user: { x: 0, y: 0 }, sparkle: 1.4, light: null, fitArgs: null };
+    w: 0, h: 0, near: false, built: false, dirty: true, anim: true, user: { x: 0, y: 0 }, sparkle: 1.4, light: null, fitArgs: null,
+    dpr: key === 'parts' || key === 'portal' ? Math.min(DPR, 1.25) : DPR };   // 佔滿整個畫面的兩格降解析度,否則手機會燙
   scene.add(v.root); v.light = addLights(scene);
   views.push(v); return v;
 }
@@ -590,7 +597,7 @@ function fit(v, cx, cy, cz, hw, hh) {
   v.dirty = true;
 }
 function resize(v) {
-  const r = v.el.getBoundingClientRect(), w = Math.round(r.width * DPR), h = Math.round(r.height * DPR);
+  const r = v.el.getBoundingClientRect(), w = Math.round(r.width * v.dpr), h = Math.round(r.height * v.dpr);
   if (!w || !h || (w === v.w && h === v.h)) return;
   v.w = w; v.h = h; v.cv.width = w; v.cv.height = h;
   if (v.fitArgs) fit(v, ...v.fitArgs);
@@ -670,7 +677,16 @@ const SPECS = {
     const pair = buildPair(L.frame, L.leg, L.design(fd)); v.root.add(pair.group);
     fit(v, 0, 2, -40, 66, 84);
     const ph = (+v.el.getAttribute('data-look') || 0) * 1.7;
-    v.update = t => { pair.group.rotation.y = (REDUCE ? -.6 : -.6 + Math.sin(t * .35 + ph) * .4) + v.user.y; pair.group.rotation.x = .12 + v.user.x; };
+    const inH = SCROLLFX && v.el.closest('[data-bg-hscroll]');   // 橫向畫廊裡:滑到畫面中間時剛好轉成正面
+    v.update = t => {
+      let y = -.6 + Math.sin(t * .35 + ph) * .4;
+      if (inH) {
+        const r = v.el.getBoundingClientRect(), off = clamp(((r.left + r.width / 2) / innerWidth - .5) * 2, -1.6, 1.6);
+        y = -off * 1.05 + Math.sin(t * .5 + ph) * .14 * (1 - Math.min(1, Math.abs(off)));
+      }
+      pair.group.rotation.y = (REDUCE ? -.6 : y) + v.user.y; pair.group.rotation.x = .12 + v.user.x;
+      return !!inH;
+    };
     return '3D 示意:' + L.label;
   },
   /* 鑽石切邊:雷射沿切線掃過,一刀一刀削出切面,再轉動讓切面反光 */
@@ -772,11 +788,24 @@ const SPECS = {
     let S = state(); applyDesign(lens, { paint: S.P });
     document.getElementById('photochromic').addEventListener('click', e => { if (!e.target.closest('[data-bg-pc-where], .bg-chip')) return; S = state(); paint(lens, S.P); v.dirty = true; });
     fit(v, 0, 0, -1, fd.f.w / 2 + 7, fd.f.h / 2 + 7);
-    let sunK = S.out ? 1 : 0;
+    let sunK = S.out ? 1 : 0, lastKey = '';
+    // 捲動版:太陽跟著捲動從左下升到右上,鏡片照捲動進度轉色(往回捲就退色)。
+    // 進度由 js/beauty-glasses.js 寫在 #photochromic 的 bgP
+    const sec = document.getElementById('photochromic'), byScroll = SCROLLFX && sec.querySelector('[data-bg-pc-track]');
     v.update = t => {
-      sunK += ((S.out ? 1 : 0) - sunK) * .05; sun.material.opacity = sunK * (.75 + Math.sin(t * 1.3) * .1); sun.visible = sunK > .02;
+      let ch;
+      if (byScroll) {
+        const s = smooth(.28, .72, sec.bgP || 0); sunK = s;
+        sun.position.set(-34 + 58 * s, -46 + 68 * s, -30);
+        const st = state(), key = pressedIndex('[data-bg-pc-lens]') + '|' + pressedIndex('[data-bg-pc-tint]') + '|' + Math.round(s * 40);
+        if (key !== lastKey) { lastKey = key; paint(lens, Object.assign({}, st.P, { s }), true); ch = true; }
+        lens.userData.paintTo = null;
+      } else {
+        sunK += ((S.out ? 1 : 0) - sunK) * .05;
+        ch = stepPaint(lens, .035);   // 變色比染色慢,像真的在轉
+      }
+      sun.material.opacity = sunK * (.75 + Math.sin(t * 1.3) * .1); sun.visible = sunK > .02;
       v.light.intensity = 1.1 + sunK * .9; v.light.color.setRGB(1, 1 - sunK * .08, 1 - sunK * .2);
-      const ch = stepPaint(lens, .035);   // 變色比染色慢,像真的在轉
       lens.rotation.y = (REDUCE ? -.25 : Math.sin(t * .4) * .45) + v.user.y; lens.rotation.x = Math.sin(t * .33) * .1 + v.user.x;
       return ch;
     };
@@ -883,6 +912,135 @@ const SPECS = {
       return pop < 1;
     };
     return '3D 示意:隨著步驟一步步完成的眼鏡';
+  },
+  /* 拆解圖(主視覺下方,黏住約兩個半螢幕):往下捲,零件散開、標出每一個能選的地方;捲到底再組回去。
+     標註的名稱就是「到店七步」裡的步驟名。減少動態的人:不黏住,直接停在散開的樣子 */
+  parts(v) {
+    const FR = '001', fd = frameData(FR);
+    const cutI = cutAt(fd, 150, .74), arcI = arcAt(fd, 200, 258, .74);
+    const pair = buildPair(FR, '007', { paint: { tint: { hex: '#e8a0b0' } }, edge: { kind: 'glitter', hex: '#d8b465' },
+      items: [cutI, arcI, diaAt(fd, 118, .78, 'pink', 4.2), diaAt(fd, 101, .84, 'white', 3.2), diaAt(fd, 133, .86, 'gold', 2.8)] });
+    // 以整副眼鏡的中心(鏡腳一半的位置)旋轉,轉的時候才不會整副甩到一邊
+    const g = new THREE.Group(); g.add(pair.group); pair.group.position.z = 36; g.position.z = -36; v.root.add(g);
+    const [lensL, lensR] = pair.lenses, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    // 每個零件散開的方向(鏡片自己的座標:+z 朝前)
+    // 直式畫面(手機)橫向沒有空間:鏡腳斜著會把畫面撐爆,所以散開時鏡腳折起來往下沉,其他零件改成上下散開
+    const moves = [];
+    pair.lenses.forEach((lens, i) => {
+      const side = i ? 1 : -1;
+      moves.push({ o: lens, d: V(side * 15, 0, 6), dn: V(side * 3, 0, 0) });
+      lens.children.forEach(ch => {
+        const d = { gem: [V(0, 0, 24), V(0, 34, 14)], edge: [V(0, 0, -16), V(0, -24, -10)], arc: [V(0, 0, 12), V(0, 16, 10)] }[ch.userData.part];
+        if (d) moves.push({ o: ch, d: d[0], dn: d[1], grow: ch.userData.part === 'gem' ? .7 : 0 });   // 水鑽很小,散開時放大一點才看得到
+      });
+    });
+    pair.pivots.forEach(pv => moves.push({ o: pv, d: V(pv.userData.side * 24, 4, -22), dn: V(0, -56, -6) }));
+    moves.forEach(m => { m.b = m.o.position.clone(); m.s = m.o.scale.x; });
+    // 標註要指的點(某個零件上的一個點,跟著零件移動)
+    const run = chordPoints(fd, cutI), gem = lensR.children.find(c => c.userData.part === 'gem');
+    const band = lensR.children.find(c => c.userData.part === 'edge'), fill = lensL.children.find(c => c.userData.part === 'arc' && c.userData.anchor);
+    const ep = edgePt(fd, 62, 1), L = (LEGS.find(l => l.code === '007') || { len: 142 }).len;
+    const anchors = {
+      cut: [lensR, run[Math.floor(run.length / 2)] || V(0, 0, 0)],
+      arc: [fill || lensL, fill ? V(...fill.userData.anchor) : V(0, 0, 0)],
+      edge: [band || lensR, V(ep[0], ep[1], frontZ(ep[0], ep[1]) + GLITTER_Z)],
+      gem: [gem || lensR, V(0, 0, 0)],
+      tint: [lensL, V(0, fd.f.h * .3, frontZ(0, fd.f.h * .3))],
+      leg: [pair.pivots[1] || lensR, V(0, -3, -L * .6)],
+    };
+    const tags = [...v.el.querySelectorAll('[data-part]')].map(el => ({ el, a: anchors[el.getAttribute('data-part')], sp: el.querySelector('span') })), tmp = V(0, 0, 0);
+    const host = pinOf(v.el);
+    v.sparkle = 1.3;
+    let lastP = -1, tall = false, sizeKey = '';
+    // 捲到 p 時每個零件在哪裡、整副轉幾度
+    const pose = (p, wob) => {
+      const e = smooth(.1, .42, p) * (1 - smooth(.82, .98, p));          // 0 = 組好、1 = 完全散開
+      moves.forEach(m => { m.o.position.copy(m.b).addScaledVector(tall ? m.dn : m.d, e); if (m.grow) m.o.scale.setScalar(m.s * (1 + m.grow * e)); });
+      pair.fold(tall ? 1 : 0);   // 直式畫面鏡腳一直折著(打開的話斜轉時會超出畫面)
+      // 散開時要斜著看(正面看的話,往前後散的零件全疊在一起)
+      g.rotation.y = (tall ? -.4 + p * .5 : -.78 + p * .5) + wob + v.user.y;
+      g.rotation.x = .2 + v.user.x;
+      g.updateMatrixWorld(true);
+      return e;
+    };
+    // 自動構圖:量整段捲動過程中眼鏡在畫面上佔的範圍,置中並放到最大(畫面比例一變就重量一次)
+    const pt = V(0, 0, 0);
+    const span = () => {
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (const p of [0, .3, .55, .8, 1]) {
+        pose(p, 0);
+        g.traverse(o => {
+          const pos = o.geometry && o.geometry.attributes.position; if (!pos || o.isPoints) return;
+          for (let i = 0; i < pos.count; i += 11) {
+            pt.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).project(v.camera);
+            x0 = Math.min(x0, pt.x); x1 = Math.max(x1, pt.x); y0 = Math.min(y0, pt.y); y1 = Math.max(y1, pt.y);
+          }
+        });
+      }
+      return { mx: (x0 + x1) / 2, my: (y0 + y1) / 2, wx: (x1 - x0) / 2, wy: (y1 - y0) / 2 };
+    };
+    const autofit = () => {
+      let [cx, cy, cz, hw, hh] = tall ? [0, -10, -8, 84, 110] : [0, -2, -36, 118, 62];
+      for (let k = 0; k < 3; k++) {
+        fit(v, cx, cy, cz, hw, hh);
+        const s = span(), d = v.camera.position.z - cz, tv = Math.tan(v.camera.fov * Math.PI / 360);
+        cx += s.mx * d * tv * v.camera.aspect; cy += s.my * d * tv;
+        const f = Math.max(s.wx / (tall ? .9 : .8), s.wy / (tall ? .8 : .82)); hw *= f; hh *= f;
+      }
+      fit(v, cx, cy, cz, hw, hh);
+    };
+    v.update = t => {
+      const key = v.w + 'x' + v.h;
+      if (key !== sizeKey) { sizeKey = key; tall = v.w / v.h < .9; autofit(); }
+      const p = SCROLLFX && host ? host.bgP || 0 : .55;
+      const e = pose(p, REDUCE ? 0 : Math.sin(t * .4) * .06);
+      const W = v.w / v.dpr, H = v.h / v.dpr, placed = [];
+      tags.forEach((o, i) => {
+        if (!o.a) return;
+        tmp.copy(o.a[1]); o.a[0].localToWorld(tmp); tmp.project(v.camera);
+        o.x = (tmp.x * .5 + .5) * W; o.y = (-tmp.y * .5 + .5) * H; o.sw = o.sw || o.sp.offsetWidth + 34;
+        o.el.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px)';
+        o.el.classList.toggle('is-on', e > .55 + i * .06);
+      });
+      // 標籤往外側放;外側放不下(手機)就放內側;跟已經放好的標籤撞到 → 換邊,還是撞就往下錯開
+      const fits = (o, left) => left ? o.x - o.sw > 4 : o.x + o.sw < W - 4;
+      const box = (o, left, dy) => ({ x0: left ? o.x - o.sw : o.x + 22, x1: left ? o.x - 22 : o.x + o.sw, y: o.y + dy });
+      const hit = b => placed.some(q => b.x0 < q.x1 && q.x0 < b.x1 && Math.abs(b.y - q.y) < 32);
+      tags.filter(o => o.a).sort((a, b) => a.y - b.y).forEach(o => {
+        const pref = o.x < W / 2, sides = [pref, !pref].filter(s => fits(o, s));
+        if (!sides.length) sides.push(!pref);
+        let pick = null;
+        for (const dy of [0, 34, -34, 68]) { for (const s of sides) { if (!hit(box(o, s, dy))) { pick = [s, dy]; break; } } if (pick) break; }
+        pick = pick || [sides[0], 0];
+        placed.push(box(o, pick[0], pick[1]));
+        o.el.classList.toggle('is-left', pick[0]);
+        o.sp.style.marginTop = pick[1] ? pick[1] + 'px' : '';
+      });
+      const moving = Math.abs(p - lastP) > 1e-4; lastP = p;
+      return moving;
+    };
+    return '3D 拆解圖:一副美妝眼鏡拆開來,標出鑽石切邊、弧型車邊、鏡邊加工、鑽石鑲嵌、鏡片顏色與鏡腳';
+  },
+  /* 鑽進鏡片(工藝區結尾,黏住約兩個螢幕):往下捲,鏡頭一路推近鏡片,穿過去之後畫面淡成下一區的底色 */
+  portal(v) {
+    const fd = frameData('001'), lens = makeLens(fd);
+    applyDesign(lens, { paint: { tint: { hex: '#e8a0b0' } }, edge: { kind: 'glitter', hex: '#d8b465' },
+      items: [cutAt(fd, 150, .74), diaAt(fd, 118, .78, 'pink', 4.2), diaAt(fd, 101, .84, 'white', 3.2), diaAt(fd, 133, .86, 'gold', 2.8)] });
+    const hold = new THREE.Group(); hold.add(lens); v.root.add(hold);
+    const host = pinOf(v.el), cam = v.camera; cam.fov = 32;
+    const G = edgePt(fd, 118, .8);                                       // 推近的目標:粉鑽與金蔥鏡邊那一角
+    v.update = t => {
+      const p = host ? host.bgP || 0 : 0, k = ease(clamp(p / .72, 0, 1)), a = smooth(.05, .6, p);
+      // 前 72%:從整片推到水鑽特寫(離鏡面 7 mm);之後穿過鏡片,畫面淡成下一區的底色
+      const d = p < .72 ? 7 + 243 * Math.pow(1 - k, 1.6) : 7 - 40 * (p - .72) / .28;
+      const tx = G[0] * a, ty = G[1] * a, fz = frontZ(tx, ty);
+      cam.aspect = v.w / v.h; cam.position.set(tx + Math.sin(t * .3) * 3 * (1 - k), ty, fz + d); cam.lookAt(tx, ty, fz + d - 12);
+      cam.near = clamp(Math.abs(d) / 40, .15, 2); cam.far = 900; cam.updateProjectionMatrix();
+      hold.rotation.y = (1 - k) * (-.4 + Math.sin(t * .4) * .12);
+      v.sparkle = 1.1 * clamp(Math.abs(d) / 60, .25, 1);                // 靠太近時亮粉會變成大光斑,收小
+      return true;
+    };
+    return null;
   },
 };
 

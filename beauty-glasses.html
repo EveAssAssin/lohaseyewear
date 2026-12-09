@@ -26,12 +26,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:url" content="https://www.lohasglasses.com/beauty-glasses.html">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+TC:wght@300;500;700&family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/lohas-tokens.css">
   <link rel="stylesheet" href="css/lohas-base.css">
   <link rel="stylesheet" href="css/lohas-components.css">
-  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261210-legring">
+  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261210-fonts3">
   <!-- 3D(js/beauty-glasses-3d.js)用的 three.js。版本跟門市 3D 設計系統一致;CDN 載不到時 3D 不跑,畫面照舊是照片 -->
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.0/build/index.module.js","three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js"}}</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -80,6 +80,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- ① 主視覺：拱門海報 -->
   <section class="bg-hero" id="top">
+    <div class="bg-glints" data-bg-glints aria-hidden="true"></div>
     <div class="bg-hero-line" aria-hidden="true"><span>LOHAS</span><i></i><span>2026 Beauty Collection</span></div>
 
     <div class="bg-poster">
@@ -94,8 +95,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div class="bg-poster-type" aria-hidden="true">
         <b class="bg-display">Beauty</b>
-        <i class="bg-hand">Designed by You</i>
-        <b class="bg-display bg-display--sub">Glasses</b>
+        <b class="bg-display bg-display--it">Glasses</b>
       </div>
     </div>
 
@@ -110,8 +110,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
+  <!-- ①-2 拆解圖：黏住約兩個半螢幕，往下捲零件散開、標出每一個能選的地方，捲到底再組回去。
+       標註名稱就是「到店七步」的步驟名。只有 3D 能用時才出現（data-bg3d-host 會被加上 .has-3d） -->
+  <section class="bg-parts" id="parts" data-bg-pin data-bg3d-host aria-label="一副美妝眼鏡，每一個部分都能選">
+    <div class="bg-parts-stick">
+      <header class="bg-parts-head bg-center">
+        <p class="bg-en">Every Detail, Yours</p>
+        <h2 class="bg-h2">拆開來看，每一處都能選</h2>
+      </header>
+      <div class="bg-parts-3d" data-bg3d="parts">
+        <ul class="bg-parts-tags bg-3d-keep" aria-hidden="true">
+          <li data-part="cut"><i></i><span>鑽石切邊</span></li>
+          <li data-part="arc"><i></i><span>弧型車邊</span></li>
+          <li data-part="edge"><i></i><span>鏡邊加工</span></li>
+          <li data-part="gem"><i></i><span>鑽石鑲嵌</span></li>
+          <li data-part="tint"><i></i><span>鏡片顏色</span></li>
+          <li data-part="leg"><i></i><span>鏡腳</span></li>
+        </ul>
+      </div>
+      <div class="bg-parts-bar" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
   <!-- ② 設計理念 -->
   <section class="bg-sec bg-sec--lilac" id="concept">
+    <div class="bg-glints" data-bg-glints aria-hidden="true"></div>
     <div class="bg-wrap bg-center">
       <header class="bg-head">
         <span class="bg-oval">#01</span>
@@ -136,6 +159,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h2 class="bg-h2">靈感作品</h2>
         <p class="bg-text bg-narrow">四種風格提案，從同一片無框鏡片出發。你可以照著選，也可以只借一個靈感。</p>
       </header>
+    </div>
+    <!-- 橫向畫廊：黏住後往下捲，四款往左滑；滑到中間的那一款轉成正面（減少動態時照舊四欄） -->
+    <div class="bg-hscroll" data-bg-pin data-bg-hscroll>
+      <div class="bg-hscroll-stick">
       <div class="bg-works">
         <article class="bg-work">
           <div class="bg-arch"><div class="bg-shot" data-bg3d="look" data-look="0" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>粉色漸層＋金蔥鏡邊成品，晨光、淺粉背景</span></div></div>
@@ -153,6 +180,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="bg-arch"><div class="bg-shot" data-bg3d="look" data-look="3" role="img" aria-label="作品照待拍攝"><b>作品照（待拍攝）</b><span>黃昏暖光、模特兒半身配戴</span></div></div>
           <p class="bg-work-no">Look 04</p><h3>暮色幻境</h3><p>夕月映漸層 × 丹夜紅框線 × 弧型車邊 × 粉鑽</p>
         </article>
+      </div>
+      <div class="bg-hscroll-bar" aria-hidden="true"><i></i></div>
       </div>
     </div>
   </section>
@@ -183,6 +212,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </article>
     </div>
+    <!-- 鑽進鏡片：黏住約兩個螢幕，鏡頭推近鏡片、穿過去，畫面淡成下一區的底色。只有 3D＋捲動特效時才出現 -->
+    <div class="bg-portal" data-bg-pin data-bg3d-host aria-hidden="true">
+      <div class="bg-portal-stick">
+        <div class="bg-portal-3d" data-bg3d="portal"></div>
+        <p class="bg-portal-txt">鏡片本身，<br>就是全部的設計。</p>
+        <div class="bg-portal-fade"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ⑤ 鏡緣 + 貼鑽 -->
@@ -210,6 +247,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <div class="bg-wrap bg-dia">
+      <div class="bg-glints" data-bg-glints aria-hidden="true"></div>
       <div class="bg-center">
         <i class="bg-hand">Sparkle</i>
         <h3 class="bg-h3">自由貼鑽，點在哪裡都行</h3>
@@ -225,9 +263,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </section>
 
   <!-- ⑥ 色彩：手工染色 -->
-  <section class="bg-sec bg-sec--lilac" id="color">
-    <div class="bg-wrap bg-split bg-split--rev">
-      <div>
+  <!-- 捲動版（js 加 .bg-motion 時）：鏡片黏住，右邊九個色名一個一個捲上來，捲到哪一色就換哪一色，背景跟著變色 -->
+  <section class="bg-sec bg-sec--lilac bg-tintsec" id="color">
+    <div class="bg-wrap bg-split bg-split--rev bg-scrolly">
+      <div class="bg-scrolly-txt">
         <header class="bg-head">
           <span class="bg-oval">#05</span>
           <p class="bg-en">Hand Tinted</p>
@@ -242,13 +281,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <figcaption data-bg-tint-cap><b>月花粉</b>上深下淺的粉，像月光落在花瓣上</figcaption>
       </figure>
+      <ol class="bg-scrolly-track bg-tint-track" data-bg-tint-track hidden></ol>
     </div>
   </section>
 
   <!-- ⑦ 色彩：變色 -->
-  <section class="bg-sec" id="photochromic">
-    <div class="bg-wrap bg-split">
-      <div>
+  <!-- 捲動版：鏡片黏住，往下捲太陽從左下升起、鏡片照捲動進度轉色（往回捲就退色）；室內／戶外按鈕由捲動代按 -->
+  <section class="bg-sec bg-pcsec" id="photochromic">
+    <div class="bg-wrap bg-split bg-scrolly">
+      <div class="bg-scrolly-txt">
         <header class="bg-head">
           <span class="bg-oval">#06</span>
           <p class="bg-en">Photochromic</p>
@@ -273,6 +314,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <figcaption data-bg-pc-cap>禾羽粉變色・戶外陽光下（畫面為示意）</figcaption>
       </figure>
+      <div class="bg-scrolly-track bg-pc-track" data-bg-pc-track hidden>
+        <div class="bg-pc-step" data-pc="in"><b>室內</b><p>清透的無色鏡片</p></div>
+        <div class="bg-pc-step" data-pc="out"><b>走進陽光</b><p>紫外線一照，就轉成你選的顏色</p></div>
+      </div>
     </div>
   </section>
 
@@ -350,6 +395,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- ⑪ 結尾 -->
   <section class="bg-end">
+    <div class="bg-glints" data-bg-glints aria-hidden="true"></div>
     <div class="bg-wrap bg-center">
       <div class="bg-end-card">
         <span class="bg-oval">#Fin</span>
@@ -367,7 +413,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="site-footer"></div>
 
 <script src="js/layout.js?v=20261012-noapptrack"></script>
-<script src="js/beauty-glasses.js?v=20261209-beauty2"></script>
-<script type="module" src="js/beauty-glasses-3d.js?v=20261210-legring"></script>
+<script src="js/beauty-glasses.js?v=20261210-scrollfx"></script>
+<script type="module" src="js/beauty-glasses-3d.js?v=20261210-scrollfx"></script>
 </body>
 </html>
