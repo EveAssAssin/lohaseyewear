@@ -379,6 +379,13 @@ ERP 建檔失敗;**曾被駁回(`rejected`)的作品重送**(駁回多半是侵�
 前端看回應的 `listed` / `status` 決定顯示「已上架」或「專人確認後上架」。
 
 後台審核卡片會標「已簽著作權聲明 · 簽署人 · 時間 · 看簽名」(簽名圖點了才讀)。
+
+**自己上傳作品的人自動成為創作者(2026-12-10)**:會員中心沒有 `creator_info`
+就把「我的刻圖設計」整區藏起來,而 10/19 之後沒人替上傳者建 —— 作品在市集上、本人管不了(當時 39 人)。
+`design` 的 `submit` 呼叫 `ensureCreator`,`auto_creator` 也會替「名下有 `type='member'` 作品」的人建。
+**已有 `creator_info` 的一律不動(含停用/待審)**;後台「刪除」的人會被建回來,要擋人請用「停用」。
+門市代上傳(`store`)與舊站(`legacy`)刻意不算,營運未決定。既有的人用 `docs/creator-backfill-member.sql` 補。
+⚠ 前台市集每件作品的「Creator」標章是寫死的(`market.js` 的 `DEFAULT_TIER`),不代表有 `creator_info`。
 ⚠ `market-about.html` 規範寫「同時上架上限 10 件」,**程式沒有擋**(原本就沒有)。
 
 ### `gallery_posts` 的寫入路徑(2026-09-10 全部搬完並收好政策)

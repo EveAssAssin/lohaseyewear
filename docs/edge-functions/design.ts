@@ -38,7 +38,7 @@ const AUTH_FN = `${SUPABASE_URL}/functions/v1/auth-session`;
 
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
-const CODE_VERSION = '2026-10-19 · 簽完名直接上架';
+const CODE_VERSION = '2026-12-10 · 自己上傳作品的人自動成為創作者';
 
 /* ===== 刻圖送審的著作權聲明(2026-10-16)=====
    -----------------------------------------------------------------
@@ -138,6 +138,39 @@ async function autoList(
     return { listed: false, reason: 'db' };
   }
   return { listed: true };
+}
+
+/* ===== 自己上傳作品的人自動成為創作者(2026-12-10)=====
+   -----------------------------------------------------------------
+   10/19 改成簽完名直接上架之後,任何會員都能上架,但沒有人替他建
+   creator_info —— 而會員中心沒有 creator_info 就把「我的刻圖設計」整區藏起來,
+   於是作品在市集上、本人卻看不到也管不了(王柏文 77 件就是這樣,當時共 39 人)。
+
+   規則:
+     · 只建【沒有任何一列】的人。已經有一列(不論狀態)就不動 ——
+       停用、待審是後台的決定,不能被自動改回 active。
+     · 後台用「刪除」的人,下次送作品或進會員中心會被建回來;
+       要讓某人不再是創作者,請用「停用」。
+     · 門市代上傳(type='store')的人刻意不算,營運尚未決定(2026-12-10)。
+   失敗只記 log,不擋送件。 */
+async function ensureCreator(erpid: string, name: string): Promise<'created' | 'exists' | 'skipped' | 'failed'> {
+  if (!erpid || !name) return 'skipped';
+  const { data: rows, error } = await db.from('creator_info')
+    .select('member_id, status').eq('member_id', erpid).limit(1);
+  if (error) {
+    console.warn('[design] 查 creator_info 失敗', erpid, error.message);
+    return 'failed';
+  }
+  if (rows && rows.length) return 'exists';
+  const { error: insErr } = await db.from('creator_info')
+    .insert({ member_id: erpid, display_name: name, status: 'active' });
+  if (insErr) {
+    if (insErr.code === '23505') return 'exists';   // 同時兩個請求,另一個先建好了
+    console.warn('[design] 自動建立創作者失敗', erpid, insErr.message);
+    return 'failed';
+  }
+  console.log('[design] 自動成為創作者 ' + erpid);
+  return 'created';
 }
 
 /* 上架通知:App 推播(進「樂活訊息」)+ 站內客服訊息。
@@ -293,10 +326,14 @@ Deno.serve(async (req) => {
     // 沒有姓名就什麼都不做。舊 token 沒簽姓名,下次登入(最多七天)就有了
     if (!who.name) return reply('200', { data: { skipped: 'no_name' } });
 
-    // 已經是創作者就不必再跑
+    /* 已經有 creator_info 就不必再跑。
+       2026-12-10 改成【不論狀態】:原本只看 active,停用或待審的人會往下走到
+       insert,等於把後台的決定蓋掉(或撞唯一索引回 500)。 */
     const { data: already } = await db.from('creator_info')
-      .select('member_id').eq('member_id', erpid).eq('status', 'active').maybeSingle();
-    if (already) return reply('200', { data: { skipped: 'already_creator' } });
+      .select('member_id, status').eq('member_id', erpid).limit(1);
+    if (already && already.length) {
+      return reply('200', { data: { skipped: already[0].status === 'active' ? 'already_creator' : 'creator_not_active' } });
+    }
 
     /* A. 先認領 Supabase 既有的孤兒作品(同名 + 還沒有主人)。
        ⚠ 同名不同人是這個做法先天的風險 —— 但它跟搬進來之前一樣,
@@ -374,11 +411,20 @@ Deno.serve(async (req) => {
       }
     }
 
+    /* C. 沒有認領也沒有匯入,但名下已經有【自己上傳】的作品(2026-12-10)——
+       10/19 起簽完名直接上架,這些人從來沒被建過 creator_info。
+       門市代上傳(type='store')不算,見 ensureCreator 上方。 */
+    let ownCount = 0;
     if (!claimedCount && !importedCount) {
-      return reply('200', { data: { skipped: 'no_works' } });
+      const { count, error: ownErr } = await db.from('engraving_designs')
+        .select('id', { count: 'exact', head: true })
+        .eq('creator_id', erpid).eq('type', 'member');
+      if (ownErr) console.warn('[design/auto_creator] 查自己的作品失敗', erpid, ownErr.message);
+      ownCount = count || 0;
+      if (!ownCount) return reply('200', { data: { skipped: 'no_works' } });
     }
 
-    // C. 兩者有其一才建立創作者身分
+    // D. 三者有其一才建立創作者身分
     const { data: created, error: ciErr } = await db.from('creator_info')
       .insert({ member_id: erpid, display_name: who.name, status: 'active' })
       .select().maybeSingle();
@@ -388,9 +434,9 @@ Deno.serve(async (req) => {
     }
 
     console.log('[design/auto_creator] ' + erpid + ' 認領 ' + claimedCount +
-                ' 匯入 ' + importedCount);
+                ' 匯入 ' + importedCount + ' 自己的作品 ' + ownCount);
     return reply('200', {
-      data: { claimed: claimedCount, imported: importedCount, creator_info: created },
+      data: { claimed: claimedCount, imported: importedCount, own: ownCount, creator_info: created },
     });
   }
 
@@ -503,8 +549,11 @@ Deno.serve(async (req) => {
         // 簽完名直接上架(ERP 建檔失敗就留在 pending,人工補)
         const res = await autoList(data.id, name, null);
         if (res.listed) await notifyListed(erpid, name, data.id);
+        /* 自動成為創作者 —— 不論有沒有上架成功:留在 pending 的作品
+           本人也要能在會員中心看到。 */
+        const creator = await ensureCreator(erpid, who.name || '');
         console.log('[design] ' + erpid + ' 送出 ' + data.id + (res.listed ? ' 已上架' : ' 留待審核(' + res.reason + ')'));
-        return reply('200', { data: { row: { ...data, status: res.listed ? 'approved' : 'pending' }, listed: res.listed } });
+        return reply('200', { data: { row: { ...data, status: res.listed ? 'approved' : 'pending' }, listed: res.listed, became_creator: creator === 'created' } });
       }
 
       /* update_own —— 先確認這件作品是他的。
