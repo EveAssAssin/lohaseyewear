@@ -200,9 +200,11 @@
      [data-ye-video]:點了開視窗播放(有聲音) */
   function initVideos() {
     const auto = $$("video[data-ye-autoplay]");
+    const promo = initPromoSound();
     if ("IntersectionObserver" in root) {
       const io = new IntersectionObserver(es => es.forEach(en => {
         const v = en.target;
+        if (promo && v === promo.video) return;    // 活動影片自己管(initPromoSound)
         if (en.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
         else v.pause();
       }), { threshold: 0.3 });
@@ -229,6 +231,65 @@
       if (!modal.hidden && (e.target === modal || e.target.closest("[data-ye-vmodal-x]"))) close();
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) close(); });
+  }
+
+  /* ---------- 活動影片:一進頁面就有聲音(2026-12-10 區長:「反過來、自動播放、手動關閉、不用點進去」) ----------
+     🚨 瀏覽器(Chrome / Safari / 手機)不准網頁沒經過使用者操作就出聲,這條繞不過去。所以:
+       1. 先試「有聲」播放 —— 常來的訪客 Chrome 會放行,直接有聲音
+       2. 被擋 → 改靜音播放,並等訪客第一次點畫面 / 按鍵 / 觸控,當下自動開聲音(不用找按鈕)
+       3. 按鈕是聲音開關;訪客一旦自己按掉,之後就不再自動開
+     一進頁面就播(影片在 banner 下方、還沒捲到也播);【捲過】影片之後才暫停,捲回來接著播 ——
+     不讓聲音一路跟到頁尾,因為那時關閉鈕已經不在畫面上。preload="auto" 是為了一進來就能播(約 3.5MB)。 */
+  function initPromoSound() {
+    const v = $("video[data-ye-sound]");
+    if (!v) return null;
+    const btn = $("[data-ye-sound-toggle]");
+    let userMuted = false;                       // 訪客自己按掉了 → 不再自動開
+    function sync() {
+      if (!btn) return;
+      const on = !v.muted;
+      btn.setAttribute("aria-pressed", String(on));
+      btn.innerHTML = on
+        ? '<i class="fa-solid fa-volume-high"></i> <span>關閉聲音</span>'
+        : '<i class="fa-solid fa-volume-xmark"></i> <span>開啟聲音</span>';
+    }
+    function play() {
+      v.muted = userMuted;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {           // 有聲被擋:先靜音播,等第一次操作
+        v.muted = true; sync();
+        const q = v.play(); if (q && q.catch) q.catch(() => {});
+      });
+      sync();
+    }
+    function unlock(e) {
+      if (btn && e && e.target && btn.contains(e.target)) return;   // 點的是開關本身,交給開關處理
+      ["pointerdown", "keydown", "touchstart"].forEach(t => document.removeEventListener(t, unlock, true));
+      if (userMuted || !v.muted) return;
+      v.muted = false;
+      if (v.paused && notPast(v)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      sync();
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(t => document.addEventListener(t, unlock, true));
+    if (btn) btn.addEventListener("click", () => {
+      const on = v.muted;                        // 原本靜音 → 這一下是要開
+      v.muted = !on; userMuted = !on;
+      if (on && v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      sync();
+    });
+    function notPast(el) { return el.getBoundingClientRect().bottom > 0; }   // 還沒被捲過去
+    // 用捲動判斷而不是 IntersectionObserver:從「影片在下面」一口氣跳到「影片在上面」(按「跳到最下面」)
+    // 中間沒有跨過門檻,觀察器不會通知,影片就會一直響到頁尾
+    let raf = 0;
+    function check() {
+      raf = 0;
+      if (notPast(v)) { if (v.paused) play(); }
+      else if (!v.paused) v.pause();
+    }
+    root.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+    check();
+    sync();
+    return { video: v, play };
   }
 
   /* ---------- 快捷:回到最上面 / 跳到最下面 ---------- */

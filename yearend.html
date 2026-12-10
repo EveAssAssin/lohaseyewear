@@ -86,11 +86,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- 活動影片(2026-12-09 使用者提供,banner 正下方)。
        原檔 22MB(8.7Mbps),壓成 CRF 24 約 3.5MB 才放上來 —— 廣告流量多半是手機。
-       做法同門市影片:捲到才下載、看得到才靜音循環播放,按鈕開視窗有聲音播放(js/yearend.js 的 initVideos) -->
+       2026-12-10 區長要求「反過來」:一進頁面就有聲音自動播放、不用點進去,要關再手動關。
+       瀏覽器不准網頁一打開就出聲,所以:先試有聲播放 → 被擋就先靜音播,訪客第一次點畫面/按鍵就自動開聲音。
+       按鈕是聲音開關(js/yearend.js 的 initPromoSound),不再開彈窗 -->
   <section class="ye-sec ye-sec--cream ye-promo" id="video">
     <div class="ye-feat-video">
-      <video src="images/yearend/yearend-video.mp4" poster="images/yearend/yearend-video.jpg" muted loop playsinline preload="none" data-ye-autoplay aria-label="2026 年終感謝祭活動影片"></video>
-      <button type="button" class="ye-feat-sound" data-ye-video="images/yearend/yearend-video.mp4" data-ye-cta="video_promo_sound"><i class="fa-solid fa-volume-high"></i> 開聲音看完整影片</button>
+      <video src="images/yearend/yearend-video.mp4" poster="images/yearend/yearend-video.jpg" muted loop playsinline preload="auto" data-ye-autoplay data-ye-sound aria-label="2026 年終感謝祭活動影片"></video>
+      <button type="button" class="ye-feat-sound" data-ye-sound-toggle data-ye-cta="video_promo_sound" aria-pressed="false"><i class="fa-solid fa-volume-xmark"></i> <span>開啟聲音</span></button>
     </div>
   </section>
 
@@ -456,6 +458,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- 提示/確認框(取代原生 alert/confirm),會自動載入 css/lohas-ui.css,必須在用到它的 JS 之前 -->
 <script src="js/lohas-ui.js?v=20261123-uifile"></script>
 <script src="js/booking-v2.js?v=20261123-uifile"></script>
-<script src="js/yearend.js?v=20261126-fb"></script>
+<script src="js/yearend.js?v=20261210-sound"></script>
 </body>
 </html>
