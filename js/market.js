@@ -133,21 +133,29 @@
       throw new Error('Supabase client 取得失敗,檢查 supabase.js 是否載入');
     }
 
-    var { data, error } = await sb
-      .from('engraving_designs')
-      .select(`
-        id, legacy_id, name, slogan, keywords, designer_name, category,
-        image_url, image_url_png, image_url_svg, like_count, share_count, collect_count,
-        detail_url, type, status, is_show, created_at, creator_id
-      `)
-      .eq('status', 'approved')
-      /* 下架 / 垃圾桶在伺服器端就排除(2026-10-13),下面的前端過濾留著當第二道。
-         上限 500 → 1000:已核准的超過 540 件,500 會讓最舊的幾十件不出現在市集。 */
-      .or('is_show.is.null,is_show.eq.上架')
-      .order('created_at', { ascending: false })
-      .limit(1000);
-
-    if(error) throw error;
+    /* 下架 / 垃圾桶在伺服器端就排除(2026-10-13),下面的前端過濾留著當第二道。
+       2026-12-10 改成分批讀:上架中的作品超過 1000 件(1010),而伺服器一次最多回 1000 筆,
+       單次 .limit() 拉多高都一樣 —— 最舊的那些會安靜地從市集消失。
+       排序多加 id,分批時才不會因為同一個 created_at 而重複或漏掉。 */
+    var BATCH = 1000, data = [];
+    for (var from = 0; from < 20000; from += BATCH) {
+      var res = await sb
+        .from('engraving_designs')
+        .select(`
+          id, legacy_id, name, slogan, keywords, designer_name, category,
+          image_url, image_url_png, image_url_svg, like_count, share_count, collect_count,
+          detail_url, type, status, is_show, created_at, creator_id
+        `)
+        .eq('status', 'approved')
+        .or('is_show.is.null,is_show.eq.上架')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, from + BATCH - 1);
+      if(res.error) throw res.error;
+      var batch = res.data || [];
+      data = data.concat(batch);
+      if(batch.length < BATCH) break;
+    }
 
     // 排除已下架 / 垃圾桶 (is_show NULL 視為上架)
     var rows = (data || []).filter(function(d){

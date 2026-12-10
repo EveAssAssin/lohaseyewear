@@ -267,17 +267,29 @@
       ? window.LohasSupabase.getClient() : null;
     if (!sb) { el.designGrid.innerHTML = '<p class="dz-empty">刻圖載入失敗</p>'; return; }
 
-    return sb.from('engraving_designs')
-      .select('id, name, designer_name, category, image_url, image_url_png, image_url_svg')
-      .eq('status', 'approved')
-      /* 只列【上架中】的作品(2026-10-13):已核准但被創作者下架、或丟進垃圾桶的
-         不能再被挑去刻(is_show 是 null 的舊資料視為上架,與 market.js 一致)。
-         上限 1000:上架中的已經超過 500 件,原本的 300 會讓最舊的那些挑不到。 */
-      .or('is_show.is.null,is_show.eq.上架')
-      .order('created_at', { ascending: false })
-      .limit(1000)
-      .then(function (res) {
-        State.designs = res.data || [];
+    /* 只列【上架中】的作品(2026-10-13):已核准但被創作者下架、或丟進垃圾桶的
+       不能再被挑去刻(is_show 是 null 的舊資料視為上架,與 market.js 一致)。
+       2026-12-10 改成分批讀:上架中的超過 1000 件,伺服器一次最多回 1000 筆,
+       .limit() 拉多高都一樣,最舊的那些會挑不到。 */
+    var BATCH = 1000, all = [];
+    function page(from) {
+      return sb.from('engraving_designs')
+        .select('id, name, designer_name, category, image_url, image_url_png, image_url_svg')
+        .eq('status', 'approved')
+        .or('is_show.is.null,is_show.eq.上架')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, from + BATCH - 1)
+        .then(function (res) {
+          if (res.error) throw res.error;
+          var rows = res.data || [];
+          all = all.concat(rows);
+          return (rows.length === BATCH && from < 20000) ? page(from + BATCH) : all;
+        });
+    }
+    return page(0)
+      .then(function (rows) {
+        State.designs = rows;
         return loadMyPrivate(sb);
       })
       .then(function () {
