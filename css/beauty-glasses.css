@@ -84,7 +84,7 @@
 .bg-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 52px; padding: 0 34px; border-radius: 999px; border: 1px solid transparent;
-  font-size: 15.5px; font-weight: 500; letter-spacing: 3px; text-decoration: none; cursor: pointer;
+  font-size: 15.5px; font-weight: 500; letter-spacing: 3px; text-decoration: none; cursor: pointer; white-space: nowrap;
   transition: transform .25s, box-shadow .25s, background .25s, color .25s;
 }
 .bg-btn:hover { transform: translateY(-2px); }
@@ -290,6 +290,15 @@
 .bg-legs-nav--prev { left: max(8px, calc((100% - 1120px) / 2 - 27px)); }
 .bg-legs-nav--next { right: max(8px, calc((100% - 1120px) / 2 - 27px)); }
 .bg-legs-nav[disabled] { opacity: 0; pointer-events: none; }
+/* 電腦版:箭頭不壓在照片上,改成一對放在卡片列正下方(12-10 使用者:壓在卡片上擋到鏡腳)。
+   到頭/到尾那一顆變淡而不是消失,否則剩一顆會歪到一邊 */
+@media (min-width: 901px) {
+  .bg-legs-wrap { padding-bottom: 72px; }
+  .bg-legs-wrap .bg-legs-nav { top: auto; bottom: 6px; margin-top: 0; }
+  .bg-legs-wrap .bg-legs-nav--prev { left: calc(50% - 66px); }
+  .bg-legs-wrap .bg-legs-nav--next { right: calc(50% - 66px); }
+  .bg-legs-wrap .bg-legs-nav[disabled] { opacity: .35; box-shadow: none; }
+}
 .bg-legs figure { margin: 0; scroll-snap-align: start; padding: 10px 10px 14px; background: #fff; border-radius: 8px; box-shadow: 0 12px 28px rgba(160,110,150,.12); }
 .bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; border-radius: 4px; }
 .bg-legs figcaption { margin-top: 10px; text-align: center; font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-mauve); }
@@ -461,6 +470,8 @@
   .bg-end-card { padding: 58px 22px 40px; border-radius: 200px 200px 12px 12px / 150px 150px 12px 12px; }
   .bg-end-text br { display: none; }
   .bg-btns .bg-btn { flex: 1 1 100%; }
+  /* 結尾按鈕:不換行(12-10 使用者:「查看門市・預約到店」在手機斷成兩行很怪),手機上縮一點左右留白與字距才放得下 */
+  .bg-end-card .bg-btn { padding: 0 24px; letter-spacing: 1.5px; font-size: 15px; }
 }
 
 /* =============================================================
