@@ -857,11 +857,33 @@ const SPECS = {
     const cam = v.camera; cam.fov = 22; let lastSize = '';
     // el:鏡頭往下看的角度;ty/tz:注視點。這組讓正前方那一款落在畫面中間略下、最後方那一款在上緣附近(投影實算過)
     const C = v.cfg = { hw: 92, wide: 1.25, el: .25, ty: -.5, tz: 0 };
+    // 整圈都要留在畫面裡(12-10 使用者:「左右不要切到」)。原本只照正前方那一款算距離,寬螢幕上兩側的鏡腳會超出畫面。
+    // 做法:取圓環上每個角度、鏡腳兩端(含放大倍率)的投影寬度,太寬就把鏡頭往後拉,直到最寬的一點也在 9 成寬以內。
+    const fitRing = (D, th) => {
+      for (let it = 0; it < 60; it++) {
+        const camZ = R + D * Math.cos(C.el); let worst = 0;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 36) {
+          const k = Math.max(0, Math.cos(a)), h = (.72 + .38 * k * k * k) * 80;   // 鏡腳最長 146,半長 73 再留一點
+          for (const sg of [1, -1]) {
+            const px = R * Math.sin(a) + sg * h * Math.cos(a), pz = R * Math.cos(a) - sg * h * Math.sin(a);
+            worst = Math.max(worst, Math.abs(px) / (camZ - pz));
+          }
+        }
+        if (worst <= th * .9) break;
+        D *= 1.04;
+      }
+      return D;
+    };
     const place = () => {
       const asp = v.w / v.h, tv = Math.tan(cam.fov * Math.PI / 360), th = tv * asp;
-      const D = C.hw / Math.min(th, tv * C.wide);   // 手機:正前方約佔八成寬;寬螢幕最多佔一半,兩側才看得到圓環
+      const D0 = C.hw / Math.min(th, tv * C.wide);   // 手機:正前方約佔八成寬;寬螢幕最多佔一半,兩側才看得到圓環
+      // 只有寬畫面才把整圈框進來;手機(接近正方形)框整圈會讓鏡腳小到看不清楚,維持正前方那款放大
+      const D = asp >= 1.6 ? fitRing(D0, th) : D0;
       cam.aspect = asp; cam.position.set(0, D * Math.sin(C.el), R + D * Math.cos(C.el));
-      cam.lookAt(0, D * Math.sin(C.el) * C.ty, R * C.tz); cam.near = 10; cam.far = D + R * 3; cam.updateProjectionMatrix();
+      // 拉遠之後要維持「原本的俯角」,圓環才會留在畫面中間 ——
+      // 照舊寫法注視點跟著 D 往下,俯角變大,整圈會跑到上半部、下面空一大片
+      const sl = (1 - C.ty) * D0 * Math.sin(C.el) / (R + D0 * Math.cos(C.el));   // 原本的俯角斜率
+      cam.lookAt(0, D * Math.sin(C.el) - sl * (R + D * Math.cos(C.el)), R * C.tz); cam.near = 10; cam.far = D + R * 3; cam.updateProjectionMatrix();
     };
     v.replace = () => { lastSize = ''; };
     v.update = t => {

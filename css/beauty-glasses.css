@@ -179,33 +179,25 @@
 }
 .bg-card h3 { margin: 0 0 10px; font-family: var(--bg-serif); font-size: 26px; letter-spacing: 4px; }
 .bg-card p { margin: 0; color: var(--bg-sub); font-size: 14.5px; line-height: 1.8; }
-/* 手電筒(12-10 使用者要求):滑鼠是光源,照到哪裡亮哪裡。--mx/--my 由 beauty-glasses.js 寫入,
-   是「滑鼠在這扇窗裡的位置」,所以光圈滑過窗與窗之間是連續的。
-   - 窗外:.bg-cards3::before 一圈很淡的光暈,照在背景上
-   - 窗內:::before 亮光;沒被照到的地方微微變暗,光才看得出來
-   - 窗框:::after 只畫邊框那一圈(mask 挖空),靠近游標那一段框線發金光
-   光用 opacity 開關 —— 漸層本身不能做轉場 */
-.bg-cards3 { position: relative; }
-.bg-cards3::before {
-  content: ""; position: absolute; inset: -120px; pointer-events: none; opacity: 0; transition: opacity .6s;
-  background: radial-gradient(240px circle at calc(var(--mx, -999px) + 120px) calc(var(--my, -999px) + 120px), rgba(255,255,255,1), rgba(255,232,242,.6) 40%, rgba(255,255,255,0) 72%);
-}
+/* 3D 翻入(12-10 使用者:手電筒拿掉,改搭配 3D 動畫的捲動效果;取代手電筒)。
+   --t(0→1)由 beauty-glasses.js 依捲動寫入,三扇錯開。--t 沒寫入時預設 1 = 立正,版面照舊。
+   - 窗框:從「往後倒 72°、沉在下面、往畫面深處退」翻起來立正(以底邊為軸)
+   - 窗內的字:比窗框晚到、從下方浮上來(景深)
+   - 一道光:翻起來的途中從窗面左→右掃過(--g 位置、--sh 亮度,也是 JS 算的) */
 .bg-card { position: relative; }
-.bg-card::before, .bg-card::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s;
-}
-.bg-card::before {
-  background: radial-gradient(150px circle at var(--mx, -999px) var(--my, -999px), rgba(255,255,255,1), rgba(255,250,252,.95) 25%, rgba(255,226,240,.55) 50%, rgba(255,226,240,0) 78%),
-              linear-gradient(rgba(110,70,120,.12), rgba(110,70,120,.12));
-}
-.bg-card::after {
-  padding: 2px;
-  background: radial-gradient(140px circle at var(--mx, -999px) var(--my, -999px), rgba(201,150,80,1), rgba(240,170,205,.9) 45%, rgba(255,255,255,0) 72%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
 .bg-card > * { position: relative; z-index: 1; }
-.bg-cards3.is-lit::before, .bg-cards3.is-lit .bg-card::before, .bg-cards3.is-lit .bg-card::after { opacity: 1; }
+.bg-motion .bg-cards3 { perspective: 1100px; perspective-origin: 50% 0%; }
+.bg-motion .bg-card {
+  transform-origin: 50% 100%; will-change: transform;
+  transform: translate3d(0, calc((1 - var(--t, 1)) * 150px), calc((1 - var(--t, 1)) * -180px)) rotateX(calc((1 - var(--t, 1)) * 72deg));
+  opacity: calc(.1 + var(--t, 1) * 1.4);
+}
+.bg-motion .bg-card > * { transform: translateY(calc((1 - var(--t, 1)) * 60px)); opacity: calc(var(--t, 1) * 2.2 - 1.1); }
+.bg-motion .bg-card::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.9) 50%, rgba(255,255,255,0) 60%) no-repeat;
+  background-size: 300% 100%; background-position: calc((1 - var(--g, 1)) * 100%) 0; opacity: var(--sh, 0);
+}
 
 /* 靈感作品:拱門四欄(平板與手機兩欄) */
 .bg-works { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
@@ -293,10 +285,10 @@
 }
 .bg-legs::-webkit-scrollbar { display: none; }
 .bg-legs-wrap { position: relative; }
-/* 箭頭放在內容區兩側的留白裡;螢幕不夠寬時退到畫面邊緣、疊在照片上 */
+/* 箭頭壓在照片列內容區的左右邊緣上(一半在照片上、一半在外);螢幕窄時退到畫面邊緣 */
 .bg-legs-wrap .bg-legs-nav { top: calc(50% - 8px); }   /* 對準照片中間(下面還有一行編號) */
-.bg-legs-nav--prev { left: max(8px, calc((100% - 1120px) / 2 - 64px)); }
-.bg-legs-nav--next { right: max(8px, calc((100% - 1120px) / 2 - 64px)); }
+.bg-legs-nav--prev { left: max(8px, calc((100% - 1120px) / 2 - 27px)); }
+.bg-legs-nav--next { right: max(8px, calc((100% - 1120px) / 2 - 27px)); }
 .bg-legs-nav[disabled] { opacity: 0; pointer-events: none; }
 .bg-legs figure { margin: 0; scroll-snap-align: start; padding: 10px 10px 14px; background: #fff; border-radius: 8px; box-shadow: 0 12px 28px rgba(160,110,150,.12); }
 .bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; border-radius: 4px; }
@@ -333,11 +325,14 @@
 .bg-leg3d.has-3d {
   display: block; aspect-ratio: 2 / 1; margin: 0 0 26px; overflow: hidden;
   /* 12-10 使用者要求不要底色:拿掉白底卡片與陰影,直接浮在區塊背景上。
-     左右兩端淡出,轉到邊上的鏡腳才不會被硬生生切掉(只淡 3D 畫面,箭頭不淡) */
+     「左右不要切到」:3D 那邊的鏡頭會把整圈都框進畫面(beauty-glasses-3d.js 的 fitRing) */
 }
-.bg-leg3d.has-3d .bg-3d-cv {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
-          mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+/* 桌機:畫面放寬到接近整個視窗(不受 1120 內容寬限制),整圈框進來時正前方那一款才不會跟著變小 */
+@media (min-width: 901px) {
+  .bg-leg3d.has-3d {
+    aspect-ratio: auto; width: min(100vw - 64px, 1760px); height: clamp(440px, 36vw, 620px);
+    margin-left: calc(50% - min(50vw - 32px, 880px));
+  }
 }
 .bg-leg3d-hint { position: absolute; left: 0; right: 0; top: 16px; margin: 0; text-align: center; font-size: 13px; color: var(--bg-sub); letter-spacing: 1px; }
 .bg-leg3d-info { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
@@ -345,15 +340,17 @@
 .bg-leg3d-info span { font-size: 14px; color: var(--bg-plum); letter-spacing: 1.5px; }
 .bg-leg3d-info.is-in { animation: bg-leg-in .45s ease both; }
 @keyframes bg-leg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* 箭頭:12-10 使用者說「超不明顯」—— 原本是半透明白底細框,疊在淡粉底上幾乎看不到。
+   改成實心粉紫漸層、白色粗箭頭、加大、明顯陰影 */
 .bg-leg3d-nav {
-  position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px; padding: 0;
-  border: 1px solid rgba(201,163,106,.55); border-radius: 50%; background: rgba(255,255,255,.78);
-  color: var(--bg-mauve); font-size: 26px; line-height: 40px; cursor: pointer; pointer-events: auto;
-  box-shadow: 0 6px 16px rgba(160,110,150,.16); transition: background .2s, transform .2s, opacity .3s;
+  position: absolute; top: 50%; z-index: 2; width: 54px; height: 54px; margin-top: -27px; padding: 0;
+  border: 2px solid #fff; border-radius: 50%; background: var(--bg-grad);
+  color: #fff; cursor: pointer; pointer-events: auto;
+  box-shadow: 0 10px 24px rgba(150,90,150,.38); transition: transform .2s, box-shadow .2s, opacity .3s;
   display: flex; align-items: center; justify-content: center;
 }
-.bg-leg3d-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.bg-leg3d-nav:hover { background: #fff; transform: scale(1.06); }
+.bg-leg3d-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.bg-leg3d-nav:hover { transform: scale(1.08); box-shadow: 0 14px 30px rgba(150,90,150,.48); }
 .bg-leg3d-nav:focus-visible { outline: 2px solid var(--bg-pink); outline-offset: 2px; }
 .bg-leg3d-nav--prev { left: 18px; }
 .bg-leg3d-nav--next { right: 18px; }
@@ -456,7 +453,8 @@
   .bg-leg3d-info { bottom: 14px; }
   .bg-leg3d-info b { font-size: 24px; }
   .bg-leg3d-info span { font-size: 13px; letter-spacing: 1px; }
-  .bg-leg3d-nav { width: 38px; height: 38px; margin-top: -19px; font-size: 22px; line-height: 34px; }
+  .bg-leg3d-nav { width: 44px; height: 44px; margin-top: -22px; }
+  .bg-leg3d-nav svg { width: 20px; height: 20px; }
   .bg-leg3d-nav--prev { left: 10px; }
   .bg-leg3d-nav--next { right: 10px; }
   .bg-end { padding: 76px 0 64px; }

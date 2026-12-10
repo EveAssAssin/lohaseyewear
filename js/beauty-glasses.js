@@ -274,8 +274,27 @@
       });
     });
 
+    /* 理念三扇窗:3D 翻入(12-10 使用者:不要手電筒,改搭配 3D 動畫的捲動效果)
+       --t 0→1 跟著捲動走:窗戶從「往後倒、沉在下面」翻起來立正;三扇錯開(左→中→右),
+       窗內的字比窗框晚一點到(景深),翻起來的同時一道光從窗面掃過。往回捲就倒回去。 */
+    var wins = $$('.bg-cards3 .bg-card');
+    if (wins.length) onScroll(function () {
+      var vh = innerHeight, wide = !NARROW.matches;
+      wins.forEach(function (c, i) {
+        var r = c.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+        // 桌機三扇並排:同一個起點、依序錯開;手機一扇一列:各自算
+        var lag = wide ? i * .12 : 0;
+        var p = (vh * .98 - r.top) / (vh * .55) - lag, t = clamp(p, 0, 1);
+        var e = 1 - Math.pow(1 - t, 2.2);                       // 收尾放慢,立正時不會「咚」一下
+        var g = clamp((t - .45) / .55, 0, 1);                    // 光從翻到一半開始掃
+        c.style.setProperty('--t', e.toFixed(3));
+        c.style.setProperty('--g', g.toFixed(3));
+        c.style.setProperty('--sh', (Math.sin(Math.PI * g) * .9).toFixed(3));
+      });
+    });
+
     /* 照片揭幕:照片與展示框捲進畫面時由下往上掀開,裡面的畫面同時從放大縮回 */
-    var rvSel = '.bg-cards3 .bg-card, .bg-work .bg-arch, .bg-shot--wide, .bg-figure .bg-arch, .bg-figure .bg-halo, .bg-gem-v, .bg-legs figure, .bg-leg3d, .bg-end-card';
+    var rvSel = '.bg-work .bg-arch, .bg-shot--wide, .bg-figure .bg-arch, .bg-figure .bg-halo, .bg-gem-v, .bg-legs figure, .bg-leg3d, .bg-end-card';
     var rvIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rvIO.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -12% 0px' });
@@ -310,33 +329,6 @@
     strip.addEventListener('scroll', upd, { passive: true });
     addEventListener('resize', upd);
     upd();
-  })();
-
-  /* ---------- 三扇窗的手電筒:滑鼠就是光源,照到哪裡亮哪裡(2026-12-10 使用者要求) ----------
-     每扇窗用「自己座標系」裡的滑鼠位置畫光,所以光圈滑過窗與窗之間的空隙時是連續的。
-     只認滑鼠(pointerType === 'mouse'),手機手指拖過不會留下一團光。 */
-  (function () {
-    var wrap = $('.bg-cards3'); if (!wrap) return;
-    var zone = wrap.closest('section') || wrap, cards = $$('.bg-card', wrap), px = 0, py = 0, raf = 0;
-    function paint() {
-      raf = 0;
-      var w = wrap.getBoundingClientRect();
-      wrap.style.setProperty('--mx', (px - w.left).toFixed(1) + 'px');
-      wrap.style.setProperty('--my', (py - w.top).toFixed(1) + 'px');
-      cards.forEach(function (c) {
-        var r = c.getBoundingClientRect();
-        c.style.setProperty('--mx', (px - r.left).toFixed(1) + 'px');
-        c.style.setProperty('--my', (py - r.top).toFixed(1) + 'px');
-      });
-    }
-    zone.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      px = e.clientX; py = e.clientY;
-      if (!raf) raf = requestAnimationFrame(paint);
-      wrap.classList.add('is-lit');
-    });
-    zone.addEventListener('pointerleave', function () { wrap.classList.remove('is-lit'); });
-    addEventListener('scroll', function () { if (wrap.classList.contains('is-lit') && !raf) raf = requestAnimationFrame(paint); }, { passive: true });
   })();
 
   /* ---------- 追蹤:按鈕點擊 ---------- */
