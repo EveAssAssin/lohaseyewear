@@ -535,6 +535,8 @@
 /* banner 下方的活動影片(2026-12-09):沿用門市影片的外框,置中、限寬 */
 .ye-promo { padding: 48px 0; }
 .ye-promo .ye-feat-video { width: min(78vw, 360px); margin: 0 auto; }
+/* 聲音開關放在影片框【外面】正下方(2026-12-10 使用者:壓在影片上會擋到字幕) */
+.ye-promo .ye-feat-sound { position: static; display: flex; width: max-content; margin: 22px auto 0; transform: none; animation: none; }
 /* 影片視窗 */
 .ye-vmodal { position: fixed; inset: 0; z-index: 10060; display: grid; place-items: center; padding: 20px; background: rgba(30,10,8,.78); }
 /* ⚠ 一定要有:上面 display:grid 會蓋過 hidden 屬性,少了這行彈窗一開頁就出現、也關不掉(2026-11-22 踩到) */

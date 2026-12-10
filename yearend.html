@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="css/lohas-components.css">
   <link rel="stylesheet" href="css/booking-modal.css?v=20260525-1000">
   <link rel="stylesheet" href="css/booking-v2.css?v=20261112-storepick">
-  <link rel="stylesheet" href="css/yearend.css?v=20261209-video">
+  <link rel="stylesheet" href="css/yearend.css?v=20261210-soundbtn">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
 
@@ -92,8 +92,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <section class="ye-sec ye-sec--cream ye-promo" id="video">
     <div class="ye-feat-video">
       <video src="images/yearend/yearend-video.mp4" poster="images/yearend/yearend-video.jpg" muted loop playsinline preload="auto" data-ye-autoplay data-ye-sound aria-label="2026 年終感謝祭活動影片"></video>
-      <button type="button" class="ye-feat-sound" data-ye-sound-toggle data-ye-cta="video_promo_sound" aria-pressed="false"><i class="fa-solid fa-volume-xmark"></i> <span>開啟聲音</span></button>
     </div>
+    <!-- 開關放在影片框外面:壓在影片上會擋到字幕(2026-12-10) -->
+    <button type="button" class="ye-feat-sound" data-ye-sound-toggle data-ye-cta="video_promo_sound" aria-pressed="false"><i class="fa-solid fa-volume-xmark"></i> <span>開啟聲音</span></button>
   </section>
 
   <!-- 主標 + ② 生活痛點 -->
