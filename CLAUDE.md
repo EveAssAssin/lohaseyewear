@@ -388,6 +388,24 @@ ERP 建檔失敗;**曾被駁回(`rejected`)的作品重送**(駁回多半是侵�
 ⚠ 前台市集每件作品的「Creator」標章是寫死的(`market.js` 的 `DEFAULT_TIER`),不代表有 `creator_info`。
 ⚠ `market-about.html` 規範寫「同時上架上限 10 件」,**程式沒有擋**(原本就沒有)。
 
+### 🚨 門市導覽器(左手設計)讀刻圖走 `store-design-*` 四支函式(2026-12-11 查到)
+
+門市的「導覽器」是左手設計做的,**程式碼不在本 repo**,但它打的 API 在**我方 Supabase**:
+
+| 函式 | 用途 |
+|---|---|
+| `store-design-list` | 全部「已通過＋上架」作品,依分類分組,`icons_id` 排序 |
+| `store-design-by-member` | 用傳入的 `erpId` 比對 `creator_id`,回「上傳的」＋「收藏的」 |
+| `store-design-detail` / `store-design-upload` | 單件 / 門市上傳 |
+
+- 金鑰 `API_KEY` 直接寫在程式裡(不是 Secret),**所以這四支不能進 repo**;要改就照「先 Download」流程,改好的檔放桌面。
+- `store-design-list` 原本一次讀完,**超過 1000 件就安靜地少掉最新的**;2026-12-11 部署 v1.9 改成分批(上架 1001 件時發現)。
+- ⚠ `store-design-by-member` 用的是導覽器傳來的號碼。客人在官網上傳時 `creator_id` 是**官網會員編號(mid,1756…)**,
+  導覽器若傳門市 ERP 客編就對不到 —— 「官網看得到幾十件、導覽器只有兩三張」先查這個。
+- 查導覽器實際打了什麼:Dashboard → Logs → Explorer(ClickHouse 語法,`FROM logs WHERE source = 'edge_logs'`,
+  欄位在 `log_attributes['request.search']`,一定要加 `LIMIT`;時間範圍拉超過 24 小時會一律回空)。
+  呼叫端 user agent 是 `Deno/…`(我方函式代查),看不到 referer/origin。
+
 ### `gallery_posts` 的寫入路徑(2026-09-10 全部搬完並收好政策)
 
 | 誰 | 走哪裡 |
