@@ -402,6 +402,8 @@ ERP 建檔失敗;**曾被駁回(`rejected`)的作品重送**(駁回多半是侵�
 - `store-design-list` 原本一次讀完,**超過 1000 件就安靜地少掉最新的**;2026-12-11 部署 v1.9 改成分批(上架 1001 件時發現)。
 - ⚠ `store-design-by-member` 用的是導覽器傳來的號碼。客人在官網上傳時 `creator_id` 是**官網會員編號(mid,1756…)**,
   導覽器若傳門市 ERP 客編就對不到 —— 「官網看得到幾十件、導覽器只有兩三張」先查這個。
+  2026-12-11 部署 v1.8:每次查詢記一行 log(送來的 `erpId`、上傳件數、上架件數、收藏件數,不印姓名手機),
+  到該函式的 Logs 搜尋 `[store-design-by-member] 查詢` 就知道導覽器送的是哪個號碼。
 - 查導覽器實際打了什麼:Dashboard → Logs → Explorer(ClickHouse 語法,`FROM logs WHERE source = 'edge_logs'`,
   欄位在 `log_attributes['request.search']`,一定要加 `LIMIT`;時間範圍拉超過 24 小時會一律回空)。
   呼叫端 user agent 是 `Deno/…`(我方函式代查),看不到 referer/origin。
