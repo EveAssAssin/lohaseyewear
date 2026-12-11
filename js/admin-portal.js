@@ -43,6 +43,23 @@
     return Supabase.getClient();
   }
 
+  /* 分批讀完整張清單(2026-12-11)。
+     伺服器一次最多回 1000 筆,.limit(2000) 寫多高都一樣 —— 刻圖已有 1081 件,
+     「刻圖管理」因此安靜地少了最舊的 81 件(畫面上寫「共 N / 1000 件」)。
+     build(from, to) 要回傳一個已經接好 .range(from, to) 的查詢;
+     排序請多加一個 id,分批時才不會因為同一個 created_at 重複或漏掉。 */
+  async function fetchAllPages(build) {
+    const BATCH = 1000;
+    let all = [];
+    for (let from = 0; from < 50000; from += BATCH) {
+      const { data, error } = await build(from, from + BATCH - 1);
+      if (error) return { data: all, error };
+      all = all.concat(data || []);
+      if (!data || data.length < BATCH) break;
+    }
+    return { data: all, error: null };
+  }
+
   /* 後台寫入一律走 admin-write 函式,不要直接打表。
      =================================================================
      🚨 後台跟前台用的是【同一把公開的 anon key】(在 GitHub 上的
@@ -1644,11 +1661,13 @@
     if (!sb) return;
 
     try {
-      const { data, error } = await sb
+      const { data, error } = await fetchAllPages((from, to) => sb
         .from('engraving_designs')
         .select('id, name, slogan, description, category, image_url, image_url_png, image_url_svg, type, creator_id, designer_name, reject_reason, reviewed_at, created_at')
         .eq('status', status)
-        .order('created_at', { ascending: sort === 'oldest' });
+        .order('created_at', { ascending: sort === 'oldest' })
+        .order('id', { ascending: true })
+        .range(from, to));
 
       if (error) {
         grid.innerHTML = `<p class="empty-text" style="grid-column:1/-1">載入失敗: ${escapeHtml(error.message)}</p>`;
@@ -5922,10 +5941,11 @@
     grid.innerHTML = '<div class="md-empty">載入中...</div>';
 
     try {
-      const { data, error } = await sb.from('engraving_designs')
+      const { data, error } = await fetchAllPages((from, to) => sb.from('engraving_designs')
         .select('id, icons_id, legacy_id, name, slogan, keywords, designer_name, category, image_url, image_url_png, image_url_svg, status, type, creator_id, erp_number, price, is_show, like_count, share_count, collect_count, created_at')
         .order('created_at', { ascending: false })
-        .limit(2000);
+        .order('id', { ascending: true })
+        .range(from, to));
 
       if (error) throw error;
 
