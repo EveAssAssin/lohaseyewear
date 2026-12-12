@@ -2313,9 +2313,13 @@
          只改一處的話,會出現「勾了分享卻沒簽聲明」或「簽了聲明卻沒進市集」。 */
     var toMarket = !state.noReview || state.share;
 
-    // === 每日上傳上限:一般會員每日最多 3 件,管理者不受限 ===
+    // === 市集的兩道上限:每日最多 3 件、同時上架最多 10 件,管理者不受限 ===
     // 只在「新上傳」檢查(編輯/重新送審不算新增,不受限)
-    if(!state.editId){
+    // ⚠ 只在【要進市集】時檢查(2026-12-12):眼鏡盒/眼鏡布的上傳圖不進市集,
+    //   少了 toMarket 這個條件,當天傳滿 3 件或上架滿 10 件的人,
+    //   連付費訂製都傳不了圖。
+    if(!state.editId && toMarket){
+      var unshareHint = '請取消勾選「也分享到刻圖市集」,就可以繼續訂製。';
       try {
         // 1) 先確認是否為管理者(admins 表)
         var isAdmin = false;
@@ -2335,26 +2339,24 @@
             .gte('created_at', startOfDay.toISOString());
           var todayCount = cntRes.count || 0;
           if(todayCount >= 3){
-            return showError('每天最多上傳 3 件刻圖作品,今天已達上限,請明天再來 🙏');
+            return showError(state.noReview
+              ? '刻圖市集每天最多上傳 3 件,今天已達上限。' + unshareHint
+              : '每天最多上傳 3 件刻圖作品,今天已達上限,請明天再來 🙏');
           }
 
           // 同時上架上限 10 件(2026-12-12,真正的關卡在 design 函式;
           // 這裡先擋,免得客人傳完圖、簽完名才在最後一步被拒)。
-          // ⚠ 只在【要進市集】時檢查:眼鏡盒/眼鏡布的上傳圖不進市集,
-          //   少了 toMarket 這個條件,超過 10 件的創作者會連付費訂製都傳不了圖。
-          if(toMarket){
-            var listedRes = await sb.from(CONFIG.TABLE)
-              .select('id', { count: 'exact', head: true })
-              .eq('creator_id', String(member.erpid))
-              .eq('is_show', '上架')
-              .in('status', ['approved', 'pending']);
-            var listedCount = listedRes.count || 0;
-            if(!listedRes.error && listedCount >= 10){
-              return showError('每位創作者最多同時上架 10 件作品,您目前有 ' + listedCount
-                + ' 件上架中。' + (state.noReview
-                  ? '請取消勾選「也分享到刻圖市集」,就可以繼續訂製。'
-                  : '請先到會員中心「我的刻圖設計」下架其他作品,再上傳新作品。'));
-            }
+          var listedRes = await sb.from(CONFIG.TABLE)
+            .select('id', { count: 'exact', head: true })
+            .eq('creator_id', String(member.erpid))
+            .eq('is_show', '上架')
+            .in('status', ['approved', 'pending']);
+          var listedCount = listedRes.count || 0;
+          if(!listedRes.error && listedCount >= 10){
+            return showError('每位創作者最多同時上架 10 件作品,您目前有 ' + listedCount
+              + ' 件上架中。' + (state.noReview
+                ? unshareHint
+                : '請先到會員中心「我的刻圖設計」下架其他作品,再上傳新作品。'));
           }
         }
       } catch(limitErr){
