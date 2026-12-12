@@ -2337,6 +2337,25 @@
           if(todayCount >= 3){
             return showError('每天最多上傳 3 件刻圖作品,今天已達上限,請明天再來 🙏');
           }
+
+          // 同時上架上限 10 件(2026-12-12,真正的關卡在 design 函式;
+          // 這裡先擋,免得客人傳完圖、簽完名才在最後一步被拒)。
+          // ⚠ 只在【要進市集】時檢查:眼鏡盒/眼鏡布的上傳圖不進市集,
+          //   少了 toMarket 這個條件,超過 10 件的創作者會連付費訂製都傳不了圖。
+          if(toMarket){
+            var listedRes = await sb.from(CONFIG.TABLE)
+              .select('id', { count: 'exact', head: true })
+              .eq('creator_id', String(member.erpid))
+              .eq('is_show', '上架')
+              .in('status', ['approved', 'pending']);
+            var listedCount = listedRes.count || 0;
+            if(!listedRes.error && listedCount >= 10){
+              return showError('每位創作者最多同時上架 10 件作品,您目前有 ' + listedCount
+                + ' 件上架中。' + (state.noReview
+                  ? '請取消勾選「也分享到刻圖市集」,就可以繼續訂製。'
+                  : '請先到會員中心「我的刻圖設計」下架其他作品,再上傳新作品。'));
+            }
+          }
         }
       } catch(limitErr){
         console.warn('[upload-design] 每日上限檢查失敗,放行:', limitErr);

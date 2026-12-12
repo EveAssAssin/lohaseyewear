@@ -38,7 +38,7 @@ const AUTH_FN = `${SUPABASE_URL}/functions/v1/auth-session`;
 
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
-const CODE_VERSION = '2026-12-10 · 自己上傳作品的人自動成為創作者';
+const CODE_VERSION = '2026-12-12 · 同時上架上限 10 件(現有保留、擋新的)';
 
 /* ===== 刻圖送審的著作權聲明(2026-10-16)=====
    -----------------------------------------------------------------
@@ -96,6 +96,55 @@ const AUTO_PRICE    = 1000;
 /* 每人每天最多送審幾件(台北時間的一天,管理員不限)。
    原本只有前端在擋;沒有人工審核之後,這道一定要在伺服器。 */
 const DAILY_LIMIT   = 3;
+
+/* ===== 同時上架上限(2026-12-12 營運決定:現有的保留,擋新的)=====
+   -----------------------------------------------------------------
+   market-about.html 的規範一直寫「每位使用者最多可同時上架 10 件」,
+   但程式從來沒擋過,於是有人同時上架 55 件。
+
+   規則:
+     · 「上架中」= is_show='上架' 且 status 是 approved 或 pending
+       (pending 是 ERP 建檔失敗等著人工補的,補完就會出現在市集,所以算)。
+       私人 LOGO(status='private')、下架、垃圾桶、駁回都不算。
+     · 已經超過 10 件的人【現有的保留,不會被自動下架】;
+       只是在降到 10 件以下之前,不能再讓任何一件新作品進市集。
+     · 會讓作品進市集的三條路都要擋:submit(新作品)、
+       update_own(修改一件目前沒上架的作品 —— autoList 會把它上架)、
+       set_show 上架。只擋 submit 的話,先下架再上架就繞過去了。
+     · 管理員不限(同每日上限)。
+     · 查詢失敗時放行並記 log(同每日上限):這是營運規範,不是安全邊界。
+   ⚠ 門市代上傳(外部客戶端直接 INSERT,type='store')不經過這支,擋不到。 */
+const LISTED_LIMIT  = 10;
+
+async function listedCount(erpid: string): Promise<number | null> {
+  const { count, error } = await db.from('engraving_designs')
+    .select('id', { count: 'exact', head: true })
+    .eq('creator_id', erpid).eq('is_show', '上架')
+    .in('status', ['approved', 'pending']);
+  if (error) {
+    console.warn('[design] 查上架件數失敗,放行', erpid, error.message);
+    return null;
+  }
+  return count || 0;
+}
+
+async function isActiveAdmin(erpid: string): Promise<boolean> {
+  const { data: adm } = await db.from('admins')
+    .select('member_id, status').eq('member_id', erpid).maybeSingle();
+  return !!adm && (!adm.status || adm.status === 'active');
+}
+
+/* 到上限回一段錯誤;沒到(或查不到)回 null。 */
+async function overListedLimit(erpid: string, verb: string): Promise<Response | null> {
+  const n = await listedCount(erpid);
+  if (n === null || n < LISTED_LIMIT) return null;
+  console.log('[design] 同時上架已達上限 erpid=' + erpid + ' 上架中=' + n + ' 動作=' + verb);
+  return reply('010', {
+    message: '每位創作者最多同時上架 ' + LISTED_LIMIT + ' 件作品,您目前有 ' + n + ' 件上架中。'
+      + '請先到會員中心「我的刻圖設計」下架其他作品,再' + verb + '。',
+    listed_count: n, listed_limit: LISTED_LIMIT,
+  }, 409);
+}
 
 async function createErp(designId: string, name: string): Promise<string> {
   const ctl = new AbortController();
@@ -521,9 +570,7 @@ Deno.serve(async (req) => {
       if (action === 'submit') {
         /* 每日上限(台北時間),管理員不限。原本只有前端擋,
            沒有人工審核之後一定要在伺服器擋。查詢失敗時放行(與前端原本一致)。 */
-        const { data: adm } = await db.from('admins')
-          .select('member_id, status').eq('member_id', erpid).maybeSingle();
-        const isAdmin = !!adm && (!adm.status || adm.status === 'active');
+        const isAdmin = await isActiveAdmin(erpid);
         if (!isAdmin) {
           const { count, error: cntErr } = await db.from('engraving_designs')
             .select('id', { count: 'exact', head: true })
@@ -531,6 +578,9 @@ Deno.serve(async (req) => {
           if (!cntErr && (count || 0) >= DAILY_LIMIT) {
             return reply('429', { message: '每天最多上傳 ' + DAILY_LIMIT + ' 件刻圖作品,今天已達上限,請明天再來' }, 429);
           }
+          // 同時上架上限(2026-12-12)
+          const over = await overListedLimit(erpid, '上傳新作品');
+          if (over) return over;
         }
 
         const { data, error } = await db.from('engraving_designs')
@@ -565,12 +615,20 @@ Deno.serve(async (req) => {
         return reply('006', { message: '缺少作品編號' }, 400);
       }
       const { data: own, error: readErr } = await db.from('engraving_designs')
-        .select('id, creator_id, status, price').eq('id', target).maybeSingle();
+        .select('id, creator_id, status, price, is_show').eq('id', target).maybeSingle();
       if (readErr) throw readErr;
       if (!own) return reply('007', { message: '找不到這件作品' }, 404);
       if (String(own.creator_id || '') !== erpid) {
         console.warn('[design] 拒絕修改他人作品 erpid=' + erpid + ' id=' + target);
         return reply('403', { message: '這不是你的作品' }, 403);
+      }
+
+      /* 同時上架上限(2026-12-12):修改一件【目前沒上架】的作品,
+         下面的 autoList 會把它上架 —— 等於多一件進市集,要擋。
+         本來就在上架中的作品修改不影響件數,照常放行。 */
+      if (String(own.is_show || '') !== '上架' && !(await isActiveAdmin(erpid))) {
+        const over = await overListedLimit(erpid, '修改這件作品(修改後會重新上架)');
+        if (over) return over;
       }
 
       /* 重新送審:先寫簽署紀錄,寫不進去就不改作品(順序與 submit 相反,
@@ -696,6 +754,13 @@ Deno.serve(async (req) => {
   /* 重新上架(2026-10-19 起不再人工審核):
      有簽過著作權聲明、沒被駁回、而且已經有 ERP 編號的 → 直接回到 approved;
      否則照舊回 pending 等人工(沒簽過的舊作品、被駁回的、沒建過 ERP 的)。 */
+  /* 同時上架上限(2026-12-12):從下架改回上架要先數。
+     已經在上架中的再按一次上架不算新增,不擋。 */
+  if (String(body.show) === '上架' && String(row.is_show || '') !== '上架' && !(await isActiveAdmin(erpid))) {
+    const over = await overListedLimit(erpid, '重新上架這件');
+    if (over) return over;
+  }
+
   let finalPatch: Record<string, string> = patch;
   if (String(body.show) === '上架' && String(row.status || '') !== 'rejected' && row.erp_number) {
     const { count } = await db.from('design_agreements')

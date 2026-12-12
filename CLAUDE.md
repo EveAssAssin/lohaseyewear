@@ -386,7 +386,11 @@ ERP 建檔失敗;**曾被駁回(`rejected`)的作品重送**(駁回多半是侵�
 **已有 `creator_info` 的一律不動(含停用/待審)**;後台「刪除」的人會被建回來,要擋人請用「停用」。
 門市代上傳(`store`)與舊站(`legacy`)刻意不算,營運未決定。既有的人用 `docs/creator-backfill-member.sql` 補。
 ⚠ 前台市集每件作品的「Creator」標章是寫死的(`market.js` 的 `DEFAULT_TIER`),不代表有 `creator_info`。
-⚠ `market-about.html` 規範寫「同時上架上限 10 件」,**程式沒有擋**(原本就沒有)。
+**同時上架上限 10 件(2026-12-12,營運決定:現有的保留,擋新的)**:`design` 的 `LISTED_LIMIT`,
+`submit` / `update_own`(改的是沒上架的作品時)/ `set_show` 上架三條路都擋,回 `010`。
+算的是 `is_show='上架'` 且 `approved`/`pending`;管理員不限;超過的人不會被下架,但要降到 10 件以下才能再上架。
+`upload-design.js` 有一道預先檢查,**只在 `toMarket` 時做** —— 少了這個條件,超過 10 件的人連眼鏡盒都傳不了圖。
+門市代上傳(直接 INSERT)擋不到。當時已達 10 件的有 13 人(最多 206 件)。
 
 ### 🚨 門市導覽器(左手設計)讀刻圖走 `store-design-*` 四支函式(2026-12-11 查到)
 
