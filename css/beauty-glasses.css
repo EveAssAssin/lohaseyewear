@@ -75,6 +75,8 @@
 /* .bg-text 的 margin 寫在 .bg-narrow 後面,會把置中蓋掉 —— 兩個一起出現時要再置中一次 */
 .bg-text.bg-narrow { margin-left: auto; margin-right: auto; }
 .bg-text, .bg-lead, .bg-end-text, .bg-craft-txt p { text-wrap: pretty; }   /* 避免最後一行只剩一個字 */
+/* 短句只在標點後面換行,不要斷在詞的中間(「無/限種」「手工/染色」) */
+.bg-h2, .bg-h3, .bg-lead, .bg-end-text, .bg-note, .bg-pick-card p, .bg-steps p { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .bg-head { margin-bottom: 36px; }
 .bg-head .bg-text { margin: 0 auto; }
 
@@ -303,8 +305,23 @@
 .bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; border-radius: 4px; }
 .bg-legs figcaption { margin-top: 10px; text-align: center; font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-mauve); }
 
-/* 到店七步 */
-.bg-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+/* 感光變色 / 手工染色 擇一(兩者不能同時做) */
+.bg-pick { margin-top: 40px; }
+.bg-pick-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 22px; align-items: center; max-width: 900px; margin: 30px auto 0; }
+.bg-pick-card { display: flex; align-items: center; gap: 22px; padding: 20px 26px 20px 20px; text-align: left; background: rgba(255,255,255,.72); border: 1px solid var(--bg-line); border-radius: 999px; }
+.bg-pick-pic { position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--bg-gold), 0 0 0 6px rgba(255,255,255,.8); }
+.bg-pick-pic img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
+/* 變色:左半清透(室內)、右半轉色(戶外) */
+.bg-pick-pic--pc { background: radial-gradient(circle at 30% 30%, #fff 0, #f6f4f8 55%, #e9e4ee 100%); }
+.bg-pick-pic--pc img { transform: scale(1.5) translateX(4%); clip-path: polygon(50% 0, 100% 0, 100% 100%, 42% 100%); }
+.bg-pick-card h4 { margin: 0 0 4px; font-family: var(--bg-serif); font-weight: 500; font-size: 20px; letter-spacing: 2px; color: var(--bg-plum); }
+.bg-pick-card p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--bg-sub); text-wrap: balance; }
+.bg-pick-or { font-family: var(--bg-didot); font-style: italic; font-size: 22px; color: var(--bg-mauve); }
+
+/* 三步驟 */
+.bg-steps-cta { margin-top: 56px; }
+.bg-steps-cta .bg-h3 { margin-bottom: 24px; font-weight: 300; color: var(--bg-plum); text-wrap: balance; }
+.bg-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .bg-steps li {
   padding: 30px 18px 26px; background: rgba(255,255,255,.75); border: 1px solid var(--bg-line);
   border-radius: 999px 999px 8px 8px / 120px 120px 8px 8px;
@@ -366,7 +383,8 @@
 .bg-legs figure[role="button"] { cursor: pointer; transition: box-shadow .2s, transform .2s; }
 .bg-legs figure[role="button"]:hover { transform: translateY(-3px); }
 .bg-legs figure[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg-pink), 0 12px 28px rgba(160,110,150,.18); }
-/* 到店七步:左邊模型(黏在畫面上),右邊步驟;捲到哪一步模型就做到哪一步 */
+/* 三步驟:左邊模型(黏在畫面上),右邊步驟;捲到哪一步模型就做到哪一步。
+   只有三步,步驟之間拉開,每一步才有足夠的捲動距離讓模型演完 */
 .bg-steps-3d { display: none; }
 .bg-steps-wrap.has-3d { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; text-align: left; }
 .bg-steps-wrap.has-3d .bg-steps-3d {
@@ -376,13 +394,14 @@
   box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 9px rgba(255,255,255,.35), 0 24px 50px rgba(160,110,150,.18);
 }
 .bg-steps-3d-cap { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; text-align: center; font-family: var(--bg-serif); font-size: 17px; letter-spacing: 3px; color: var(--bg-plum); }
-.bg-steps-wrap.has-3d .bg-steps { grid-template-columns: 1fr; gap: 14px; padding-bottom: 22vh; }
+.bg-steps-wrap.has-3d .bg-steps { grid-template-columns: 1fr; gap: 26vh; padding: 20vh 0 24vh; }
 .bg-steps-wrap.has-3d .bg-steps li {
-  display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-items: center; padding: 22px 26px;
+  display: grid; grid-template-columns: auto 1fr; column-gap: 22px; align-items: center; padding: 30px 30px;
   border-radius: 999px 14px 14px 999px; opacity: .5; cursor: pointer; transition: opacity .3s, border-color .3s, box-shadow .3s, transform .3s;
 }
 .bg-steps-wrap.has-3d .bg-steps b { grid-row: span 2; }
-.bg-steps-wrap.has-3d .bg-steps h3 { margin: 0 0 2px; }
+.bg-steps-wrap.has-3d .bg-steps h3 { margin: 0 0 4px; font-size: 22px; }
+.bg-steps-wrap.has-3d .bg-steps p { font-size: 15px; }
 .bg-steps-wrap.has-3d .bg-steps li.is-active { opacity: 1; border-color: var(--bg-pink); background: #fff; box-shadow: 0 14px 30px rgba(160,110,150,.16); transform: translateX(8px); }
 
 /* 常見問題 */
@@ -398,6 +417,7 @@
 .bg-faq summary::after { content: "+"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-family: var(--bg-didot); font-size: 26px; color: var(--bg-pink); }
 .bg-faq details[open] summary::after { content: "−"; }
 .bg-faq details p { margin: 0 0 22px; color: var(--bg-sub); font-size: 15px; }
+.bg-faq details a { color: var(--bg-mauve); text-decoration: underline; text-underline-offset: 3px; }
 
 /* 結尾 */
 .bg-end {
@@ -426,7 +446,9 @@
   .bg-split--rev > figure { order: 0; }
   .bg-craft--rev .bg-shot { order: 0; }
   .bg-works { grid-template-columns: repeat(2, 1fr); gap: 36px 20px; }
-  .bg-steps { grid-template-columns: repeat(2, 1fr); }
+  .bg-steps { grid-template-columns: 1fr; }
+  .bg-pick-grid { grid-template-columns: 1fr; gap: 14px; max-width: 480px; }
+  .bg-steps-wrap.has-3d .bg-steps { gap: 22vh; padding: 4vh 0 10vh; }
   /* 窄螢幕:模型黏在上方,步驟從下面捲上來 */
   .bg-steps-wrap.has-3d { grid-template-columns: 1fr; gap: 22px; }
   .bg-steps-wrap.has-3d .bg-steps-3d { top: 80px; z-index: 3; width: min(100%, 42vh); margin: 0 auto; }
@@ -456,7 +478,12 @@
   .bg-swatch { width: 72px; }
   .bg-swatch img { width: 56px; height: 56px; }
   .bg-steps li { padding: 24px 14px 20px; }
-  .bg-steps-wrap.has-3d .bg-steps li { padding: 16px 18px; column-gap: 14px; }
+  .bg-steps-wrap.has-3d .bg-steps li { padding: 18px 18px; column-gap: 14px; }
+  .bg-steps b { font-size: 15px; padding: 2px 10px; white-space: nowrap; }
+  .bg-pick-card { gap: 16px; padding: 14px 20px 14px 14px; }
+  .bg-pick-pic { width: 88px; height: 88px; }
+  .bg-pick-card h4 { font-size: 18px; }
+  .bg-pick-card p { font-size: 13.5px; }
   .bg-leg3d.has-3d { aspect-ratio: 1 / 1; }
   .bg-leg3d-hint { top: 12px; font-size: 12px; }
   .bg-leg3d-info { bottom: 14px; }

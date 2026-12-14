@@ -16,7 +16,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- OpenAI Pixel(ChatGPT 廣告)。每頁只能一份 —— 安裝前會檢查 oaiq 是否已存在。 -->
 <script>!function(w,d,s,u){if(w.oaiq)return;if(w.__LOHAS_IN_APP){w.oaiq=function(){};return}var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"NjscxQ8XG8RS61Uqj5n6JA",debug:true});</script>
   <title>美妝眼鏡｜客製無框眼鏡 · LOHAS 樂活眼鏡</title>
-  <meta name="description" content="樂活眼鏡美妝眼鏡：在門市的「鏡你所想」設計系統，親手決定鑽石切邊、弧型車邊、金蔥或框線鏡邊、貼鑽、手工染色與變色鏡片，做一副只屬於你的無框眼鏡。">
+  <meta name="description" content="樂活眼鏡美妝眼鏡：線上自由設計你的無框眼鏡，鑽石切邊、弧型車邊、金蔥或框線鏡邊、貼鑽、手工染色或感光變色，3D 即時預覽，可線上訂購或到門市驗光配鏡。">
   <!-- 先上線但關著（2026-12-09）：不放選單、不給搜尋引擎收錄。照片拍好、內容確認後拿掉 noindex、再掛連結 -->
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://www.lohasglasses.com/beauty-glasses.html">
@@ -31,7 +31,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="css/lohas-tokens.css">
   <link rel="stylesheet" href="css/lohas-base.css">
   <link rel="stylesheet" href="css/lohas-components.css">
-  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261210-legsbtm">
+  <link rel="stylesheet" href="css/beauty-glasses.css?v=20261215-online">
   <!-- 3D(js/beauty-glasses-3d.js)用的 three.js。版本跟門市 3D 設計系統一致;CDN 載不到時 3D 不跑,畫面照舊是照片 -->
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.0/build/index.module.js","three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js"}}</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -53,13 +53,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   「鏡你所想」是門市那套設計系統的名字（使用者 2026-12-09 決定）。
   風格：使用者指定參考彩妝品牌的海報（粉紫漸層、拱門相框、橢圓編號章、沿拱門彎曲的英文、
   高反差襯線大字疊手寫體）＋ KLASSIC 聯名頁（大圖、兩欄並排）。只借風格，沒有用對方的圖。
-  - 預約到店一律連到門市頁 allstore.html（使用者決定，不走 LINE、不開頁內預約彈窗）。
+  - 2026-12-15 行銷改稿：現在可以線上設計，主要按鈕「開始我的專屬設計」連到商城的
+    https://www.lohaseyewear.com/glasses-custom?start=1（共 4 處：主視覺、三步驟、常見問題、結尾，要改一起改）。
+    結尾保留「查看門市・預約到店」連 allstore.html（不走 LINE、不開頁內預約彈窗）。
+  - 🚨 變色與染色目前不能同時做（2026-12-15）：變色區、常見問題都寫「擇一」，不要再做疊加的示意。
+  - 各區塊的 #01～#08 編號 2026-12-15 拿掉。
   - 照片：鏡邊、鑽石、染色、變色、鏡腳是 3D 工具後台（lohas-glasses-backend）的實拍照，
     複製在 images/beauty-glasses/。主視覺的拱門裡暫放月花粉染色鏡片照，模特兒照拍好就換掉。
     靈感作品、工藝微距「待拍攝」，先留 .bg-shot 空位；照片到了把 .bg-shot 換成 <img>。
   - 🚨 文案照設計稿，不自己編：玫蔥與六種框線設計稿上沒有讀到說明，只放名稱；
     FAQ「度數範圍」「製作天數／保固」設計稿標「待確認」，確認前不放。
-  - 「到店七步」的順序照 3D 設計系統實際的步驟（弧型車邊要先選鏡邊加工），不是設計稿的順序。
   - 追蹤：按鈕帶 data-bg-cta，送 dataLayer 事件 beauty_glasses_cta。
 -->
 <main class="bg">
@@ -92,19 +95,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <h1 class="bg-h1 bg-h1--one">不只是眼鏡，是你的作品。</h1>
       <p class="bg-lead">一副只屬於你的無框眼鏡，從你的想像開始。</p>
       <div class="bg-btns bg-btns--center">
-        <a class="bg-btn bg-btn--solid" href="allstore.html" data-bg-cta="book_hero">預約到店設計</a>
-        <a class="bg-btn bg-btn--line" href="#craft" data-bg-cta="craft_hero">看看工藝</a>
+        <a class="bg-btn bg-btn--solid" href="https://www.lohaseyewear.com/glasses-custom?start=1" data-bg-cta="design_hero">開始我的專屬設計</a>
+        <a class="bg-btn bg-btn--line" href="#craft" data-bg-cta="craft_hero">探索設計工藝</a>
       </div>
     </div>
   </section>
 
   <!-- ①-2 拆解圖：黏住約兩個半螢幕，往下捲零件散開、標出每一個能選的地方，捲到底再組回去。
-       標註名稱就是「到店七步」的步驟名。只有 3D 能用時才出現（data-bg3d-host 會被加上 .has-3d） -->
+       只有 3D 能用時才出現（data-bg3d-host 會被加上 .has-3d） -->
   <section class="bg-parts" id="parts" data-bg-pin data-bg3d-host aria-label="一副美妝眼鏡，每一個部分都能選">
     <div class="bg-parts-stick">
       <header class="bg-parts-head bg-center">
         <p class="bg-en">Every Detail, Yours</p>
-        <h2 class="bg-h2">拆開來看，每一處都能選</h2>
+        <h2 class="bg-h2">一副眼鏡，無限種設計可能</h2>
       </header>
       <div class="bg-parts-3d" data-bg3d="parts">
         <ul class="bg-parts-tags bg-3d-keep" aria-hidden="true">
@@ -125,11 +128,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="bg-glints" data-bg-glints aria-hidden="true"></div>
     <div class="bg-wrap bg-center">
       <header class="bg-head">
-        <span class="bg-oval">#01</span>
         <p class="bg-en">Be Your Own Designer</p>
         <h2 class="bg-h2">每一道光，都由你定義。</h2>
       </header>
-      <p class="bg-text bg-narrow">無框眼鏡沒有鏡框遮擋，鏡片本身就是全部的設計。我們把原本只屬於工匠的選擇，交回你的手上。</p>
+      <p class="bg-text bg-narrow">以眼鏡為畫布，從造型、色彩到工藝，所有喜歡的元素都能自由搭配。</p>
       <div class="bg-cards3">
         <div class="bg-card"><small>No.1</small><h3>無框</h3><p>輕盈、透明，讓設計成為主角</p></div>
         <div class="bg-card"><small>No.2</small><h3>即看即選</h3><p>每一步都能在畫面上預覽</p></div>
@@ -142,7 +144,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <section class="bg-sec" id="works">
     <div class="bg-wrap">
       <header class="bg-head bg-center">
-        <span class="bg-oval">#02</span>
         <p class="bg-en">Gallery</p>
         <h2 class="bg-h2">靈感作品</h2>
         <p class="bg-text bg-narrow">四種風格提案，從同一片無框鏡片出發。你可以照著選，也可以只借一個靈感。</p>
@@ -178,9 +179,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <section class="bg-sec bg-sec--blush" id="craft">
     <div class="bg-wrap">
       <header class="bg-head bg-center">
-        <span class="bg-oval">#03</span>
         <p class="bg-en">The Craft of Light</p>
-        <h2 class="bg-h2">光的工藝</h2>
+        <h2 class="bg-h2">光影，由你設計</h2>
         <p class="bg-text bg-narrow">在透明的鏡片邊緣，削出一道會反光的面。光從不同角度落下，鏡片就像寶石一樣閃一下。</p>
       </header>
       <article class="bg-craft">
@@ -188,7 +188,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="bg-craft-txt">
           <i class="bg-hand bg-hand--sm">Diamond Cut</i>
           <h3>鑽石切邊</h3>
-          <p>沿著鏡片邊緣俐落斜切一刀，削出一道細長的切面。切幾刀、切在哪裡、角度朝向哪邊，都由你決定——越靠近鏡片中心，切面就越寬、越亮。</p>
+          <p>自由設計切邊的數量、位置與角度，讓光線在不同切面間折射，呈現如鑽石般的璀璨光芒，打造獨有的立體美感。</p>
         </div>
       </article>
       <article class="bg-craft bg-craft--rev">
@@ -196,7 +196,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="bg-craft-txt">
           <i class="bg-hand bg-hand--sm">Curve Facet</i>
           <h3>弧型車邊</h3>
-          <p>如果切邊是俐落，車邊就是溫柔。在鏡片上畫出一道圓弧，由起點、終點和弧的深淺決定形狀，讓光沿著曲線流動。和切邊搭配，剛柔並存。</p>
+          <p>自由勾勒圓弧的形狀與深淺，讓光影沿著曲線流動。亦可搭配鑽石切邊，創造柔美與俐落兼具的獨特風格。</p>
         </div>
       </article>
     </div>
@@ -215,9 +215,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="bg-wrap bg-split">
       <div>
         <header class="bg-head">
-          <span class="bg-oval">#04</span>
           <p class="bg-en">Edge &amp; Sparkle</p>
-          <h2 class="bg-h2">鏡緣，是一圈光</h2>
+          <h2 class="bg-h2">為眼鏡描上專屬色彩</h2>
         </header>
         <p class="bg-text">在鏡片邊緣車出細溝，再填入顏色——像替鏡片描上一道眼線。想要閃，就選金蔥；想要乾淨俐落，就選框線。</p>
         <div class="bg-tabs" role="tablist" aria-label="鏡邊種類">
@@ -238,7 +237,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="bg-glints" data-bg-glints aria-hidden="true"></div>
       <div class="bg-center">
         <i class="bg-hand">Sparkle</i>
-        <h3 class="bg-h3">自由貼鑽，點在哪裡都行</h3>
+        <h3 class="bg-h3">自由貼鑽，隨心點綴</h3>
         <p class="bg-text bg-narrow">鏡角一顆、沿著弧線一排、或是只在一邊留一點亮——直接在鏡片上點選位置，四種顏色可以混搭。</p>
       </div>
       <ul class="bg-gems">
@@ -256,11 +255,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="bg-wrap bg-split bg-split--rev bg-scrolly">
       <div class="bg-scrolly-txt">
         <header class="bg-head">
-          <span class="bg-oval">#05</span>
           <p class="bg-en">Hand Tinted</p>
           <h2 class="bg-h2">手工染色，九種月色</h2>
         </header>
-        <p class="bg-text">可以整片染滿，也可以做成漸層——上深下淺，像暮色從天邊暈開。點選顏色看看：</p>
+        <p class="bg-text">全彩或漸層，自由選擇。點選色彩，探索你的設計靈感。</p>
         <div class="bg-swatches bg-swatches--tint" data-bg-tint-list></div>
       </div>
       <figure class="bg-figure bg-figure--round">
@@ -279,19 +277,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="bg-wrap bg-split bg-scrolly">
       <div class="bg-scrolly-txt">
         <header class="bg-head">
-          <span class="bg-oval">#06</span>
           <p class="bg-en">Photochromic</p>
           <h2 class="bg-h2">走進陽光，換一種顏色</h2>
         </header>
-        <p class="bg-text">室內是清透的無色鏡片，走到戶外，紫外線一照就轉成你選的顏色。想讓室內也帶一點顏色？再加上染色，室內看到的就是染色的顏色。</p>
+        <p class="bg-text">室內是清透的無色鏡片，走到戶外，紫外線一照就轉成你選的顏色。五種顏色，點選看看。</p>
         <div class="bg-tabs" role="tablist" aria-label="室內或戶外">
           <button type="button" role="tab" aria-selected="false" data-bg-pc-where="in">室內</button>
           <button type="button" role="tab" aria-selected="true" data-bg-pc-where="out">戶外陽光下</button>
         </div>
         <p class="bg-label">變色顏色（戶外出現）</p>
         <div class="bg-chips" data-bg-pc-lens></div>
-        <p class="bg-label">染色（室內也看得到）</p>
-        <div class="bg-chips" data-bg-pc-tint></div>
       </div>
       <figure class="bg-figure bg-figure--round">
         <div class="bg-halo" data-bg3d="pc">
@@ -307,15 +302,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="bg-pc-step" data-pc="out"><b>走進陽光</b><p>紫外線一照，就轉成你選的顏色</p></div>
       </div>
     </div>
+    <!-- 變色與染色目前不能同時做(2026-12-15 使用者):用兩張卡講清楚差別,二選一 -->
+    <div class="bg-wrap bg-center bg-pick">
+      <h3 class="bg-h3">感光變色與手工染色，擇一選擇</h3>
+      <div class="bg-pick-grid">
+        <article class="bg-pick-card">
+          <span class="bg-pick-pic bg-pick-pic--pc"><img src="images/beauty-glasses/lens-purple.jpg" alt="" width="900" height="900" loading="lazy"></span>
+          <div><h4>感光變色</h4><p>隨紫外線改變色彩：室內清透，戶外轉色。</p></div>
+        </article>
+        <i class="bg-pick-or" aria-hidden="true">or</i>
+        <article class="bg-pick-card">
+          <span class="bg-pick-pic"><img src="images/beauty-glasses/tint-purple.jpg" alt="" width="900" height="900" loading="lazy"></span>
+          <div><h4>手工染色</h4><p>可選擇固定色彩或漸層效果，九種月色。</p></div>
+        </article>
+      </div>
+    </div>
   </section>
 
   <!-- ⑧ 鏡腳 -->
   <section class="bg-sec bg-sec--blush" id="legs">
     <div class="bg-wrap">
       <header class="bg-head bg-center">
-        <span class="bg-oval">#07</span>
-        <p class="bg-en">The Finishing Line</p>
-        <h2 class="bg-h2">最後，選一雙鏡腳</h2>
+        <p class="bg-en">Temple Selection</p>
+        <h2 class="bg-h2">側臉，也有你的風格</h2>
         <p class="bg-text bg-narrow">十款鏡腳，有細緻的金屬線條，也有輕量的鈦材款。從側面看，是整副眼鏡的個性。</p>
       </header>
       <!-- 3D 鏡腳旋轉木馬：十款排成一圈，正前方那一款顯示資訊；只有 3D 能用時才出現 -->
@@ -345,27 +354,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
-  <!-- ⑨ 到店七步（順序照 3D 設計系統實際的步驟：弧型車邊要先選鏡邊加工） -->
+  <!-- ⑨ 三步驟（2026-12-15 由「到店七步」改來：現在可以在線上設計） -->
   <section class="bg-sec" id="steps">
     <div class="bg-wrap bg-center">
       <header class="bg-head">
-        <span class="bg-oval">#08</span>
-        <p class="bg-en">Seven Steps</p>
-        <h2 class="bg-h2">到店七步，完成你的設計</h2>
-        <p class="bg-text bg-narrow">門市人員會陪你在設計系統上一步步操作，每一步都能即時預覽，不滿意隨時改。</p>
+        <p class="bg-en">Three Steps</p>
+        <h2 class="bg-h2">三步驟，完成你的設計</h2>
       </header>
-      <!-- 有 3D 時左邊多一個模型：捲到哪一步，就做到哪一步 -->
+      <!-- 有 3D 時左邊多一個模型：捲到哪一步，就做到哪一步；第二步會把切邊→鏡邊→車邊→貼鑽→顏色一樣一樣加上去 -->
       <div class="bg-steps-wrap" data-bg3d-host>
-      <div class="bg-steps-3d" data-bg3d="build"><p class="bg-steps-3d-cap bg-3d-keep" data-bg-build-cap>01　挑選片型</p></div>
+      <div class="bg-steps-3d" data-bg3d="build"><p class="bg-steps-3d-cap bg-3d-keep" data-bg-build-cap>選擇造型</p></div>
       <ol class="bg-steps">
-        <li><b>01</b><h3>挑選片型</h3><p>從多款鏡片造型中選出喜歡的輪廓</p></li>
-        <li><b>02</b><h3>選擇鏡腳</h3><p>挑一款鏡腳完成輪廓</p></li>
-        <li><b>03</b><h3>鑽石切邊</h3><p>決定每一刀的位置與角度</p></li>
-        <li><b>04</b><h3>鏡邊加工</h3><p>金蔥或框線，替鏡緣上色</p></li>
-        <li><b>05</b><h3>弧型車邊</h3><p>畫出圓弧，調整深淺</p></li>
-        <li><b>06</b><h3>鑽石鑲嵌</h3><p>點在鏡片上，放置水鑽</p></li>
-        <li><b>07</b><h3>鏡片顏色</h3><p>染色或變色，最後一筆</p></li>
+        <li><b>STEP 01</b><h3>選擇造型</h3><p>挑選喜歡的眼鏡造型與鏡腳，為創作搭好基礎。</p></li>
+        <li><b>STEP 02</b><h3>自由設計</h3><p>切邊、鏡邊、貼鑽、染色或變色，自由搭配，3D 即時預覽。</p></li>
+        <li><b>STEP 03</b><h3>完成作品</h3><p>可直接線上訂購，或取得專屬設計碼，至門市驗光配鏡。</p></li>
       </ol>
+      </div>
+      <div class="bg-steps-cta">
+        <p class="bg-h3">不需要設計經驗，只需要你的創意！</p>
+        <a class="bg-btn bg-btn--solid" href="https://www.lohaseyewear.com/glasses-custom?start=1" data-bg-cta="design_steps">開始我的專屬設計</a>
       </div>
     </div>
   </section>
@@ -378,8 +385,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h2 class="bg-h2">常見問題</h2>
       </header>
       <div class="bg-faq">
-        <details><summary>可以在網路上自己設計嗎？</summary><p>鏡你所想的設計系統在樂活眼鏡門市使用。到店後由門市人員陪你操作，同時確認鏡片尺寸與配戴需求。</p></details>
-        <details><summary>變色和染色可以一起做嗎？</summary><p>可以。只做變色，室內是透明的、到戶外才轉色；變色再加上染色，室內就會呈現染色的顏色，戶外再疊上變色。</p></details>
+        <details><summary>可以在網路上自己設計嗎？</summary><p>可以！點選「<a href="https://www.lohaseyewear.com/glasses-custom?start=1" data-bg-cta="design_faq">開始我的專屬設計</a>」，即可自由搭配並即時預覽。完成後可線上訂購，或取得專屬設計碼，到門市驗光配鏡。</p></details>
+        <details><summary>變色和染色可以一起做嗎？</summary><p>不行，兩者須擇一。感光變色會隨紫外線改變色彩，手工染色則可選擇固定色彩或漸層效果。</p></details>
+        <details><summary>可以套用別人分享的設計嗎？</summary><p>可以！輸入分享的設計碼，即可套用該款設計，也能在原有設計上自由修改。</p></details>
+        <details><summary>線上訂購後，如何取得眼鏡？</summary><p>可選擇國內免運宅配或樂活眼鏡門市取件。</p></details>
         <details><summary>染色可以做漸層嗎？</summary><p>可以。染色可選擇整片全彩或漸層；月花粉另有上深下淺與上淺下深兩種方向。</p></details>
         <details><summary>貼鑽的位置可以自己決定嗎？</summary><p>可以。直接在鏡片上點選位置，紅鑽、白鑽、粉鑽、黃鑽四色可以混搭。</p></details>
       </div>
@@ -394,8 +403,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <span class="bg-oval">#Fin</span>
         <p class="bg-en bg-end-en">Your Imagination, <i>Worn.</i></p>
         <h2 class="bg-h2">你的想像，值得被戴上。</h2>
-        <p class="bg-end-text">帶著你的靈感來門市，我們陪你把它做出來。</p>
-        <a class="bg-btn bg-btn--solid" href="allstore.html" data-bg-cta="book_end">查看門市・預約到店</a>
+        <p class="bg-end-text">現在就動手設計，讓你的想像成為獨一無二的眼鏡。</p>
+        <div class="bg-btns bg-btns--center">
+          <a class="bg-btn bg-btn--solid" href="https://www.lohaseyewear.com/glasses-custom?start=1" data-bg-cta="design_end">開始我的專屬設計</a>
+          <a class="bg-btn bg-btn--line" href="allstore.html" data-bg-cta="book_end">查看門市・預約到店</a>
+        </div>
       </div>
       <p class="bg-note">※ 畫面中的鏡片顏色與效果為示意，實際色澤以門市樣品為準。</p>
     </div>
@@ -406,7 +418,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="site-footer"></div>
 
 <script src="js/layout.js?v=20261012-noapptrack"></script>
-<script src="js/beauty-glasses.js?v=20261210-flip"></script>
-<script type="module" src="js/beauty-glasses-3d.js?v=20261210-flip3"></script>
+<script src="js/beauty-glasses.js?v=20261215-online"></script>
+<script type="module" src="js/beauty-glasses-3d.js?v=20261215-online"></script>
 </body>
 </html>

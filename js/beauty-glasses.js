@@ -156,29 +156,22 @@
   })();
 
   /* ---------- 變色:室內 / 戶外 ----------
-     只有「戶外變色」與「染色」的實拍照,沒有疊在一起的照片,所以:
-       戶外 → 顯示變色照(有加染色就在說明寫上)
-       室內 → 有染色顯示染色照;沒染色顯示一片透明鏡片(CSS 畫的)
+     🚨 變色與染色不能同時做(2026-12-15 使用者),這裡只有變色,不要再加染色選項。
+       戶外 → 變色實拍照;室內 → 一片透明鏡片(CSS 畫的)
      說明一律標「畫面為示意」。 */
   (function () {
     var stage = $('[data-bg-pc-stage]'), img = $('[data-bg-pc-img]'), cap = $('[data-bg-pc-cap]');
-    var lensEl = $('[data-bg-pc-lens]'), tintEl = $('[data-bg-pc-tint]');
+    var lensEl = $('[data-bg-pc-lens]');
     if (!stage) return;
-    var S = { where: 'out', lens: 0, tint: -1 };
-    function chip(i, name, hex, on, grad) {
-      var bg = hex ? (grad ? 'linear-gradient(180deg,' + hex + ',#fff)' : hex) : '#fff';
-      return '<button type="button" class="bg-chip" data-i="' + i + '" aria-pressed="' + on + '"><i style="background:' + bg + '"></i>' + esc(name) + '</button>';
-    }
-    lensEl.innerHTML = LENS.map(function (l, i) { return chip(i, l.name, l.hex, i === S.lens); }).join('');
-    tintEl.innerHTML = chip(-1, '無染色', '', true) + TINT.map(function (t, i) { return chip(i, t.name, t.hex, false, true); }).join('');
+    var S = { where: 'out', lens: 0 };
+    lensEl.innerHTML = LENS.map(function (l, i) {
+      return '<button type="button" class="bg-chip" data-i="' + i + '" aria-pressed="' + (i === S.lens) + '"><i style="background:' + l.hex + '"></i>' + esc(l.name) + '</button>';
+    }).join('');
     function draw() {
-      var l = LENS[S.lens], t = S.tint >= 0 ? TINT[S.tint] : null, src = '', txt;
+      var l = LENS[S.lens], src = '', txt;
       if (S.where === 'out') {
         src = IMG + 'lens-' + l.id + '.jpg';
-        txt = l.name + '變色' + (t ? '＋' + t.name + '染色' : '') + '・戶外陽光下';
-      } else if (t) {
-        src = IMG + 'tint-' + t.id + '.jpg';
-        txt = t.name + '染色・室內・變色只在戶外出現';
+        txt = l.name + '變色・戶外陽光下';
       } else {
         txt = '室內是清透的無色鏡片・' + l.name + '變色只在戶外出現';
       }
@@ -195,9 +188,6 @@
     });
     lensEl.addEventListener('click', function (e) {
       var b = e.target.closest('.bg-chip'); if (!b) return; press(lensEl, b); S.lens = +b.getAttribute('data-i'); draw();
-    });
-    tintEl.addEventListener('click', function (e) {
-      var b = e.target.closest('.bg-chip'); if (!b) return; press(tintEl, b); S.tint = +b.getAttribute('data-i'); draw();
     });
     draw();
 

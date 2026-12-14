@@ -783,8 +783,7 @@ const SPECS = {
     const sun = glow('#ffe2a0', 44); sun.position.set(24, 22, -30); v.scene.add(sun);
     const state = () => {
       const w = document.querySelector('[data-bg-pc-where][aria-selected="true"]'), out = !w || w.getAttribute('data-bg-pc-where') === 'out';
-      const ti = pressedIndex('[data-bg-pc-tint]');
-      return { out, P: { lens: LENS[pressedIndex('[data-bg-pc-lens]')], s: out ? 1 : 0, tint: ti >= 0 ? TINT[ti] : null } };
+      return { out, P: { lens: LENS[pressedIndex('[data-bg-pc-lens]')], s: out ? 1 : 0 } };   // 變色與染色不能同時做,這裡只有變色
     };
     let S = state(); applyDesign(lens, { paint: S.P });
     document.getElementById('photochromic').addEventListener('click', e => { if (!e.target.closest('[data-bg-pc-where], .bg-chip')) return; S = state(); paint(lens, S.P); v.dirty = true; });
@@ -798,7 +797,7 @@ const SPECS = {
       if (byScroll) {
         const s = smooth(.28, .72, sec.bgP || 0); sunK = s;
         sun.position.set(-34 + 58 * s, -46 + 68 * s, -30);
-        const st = state(), key = pressedIndex('[data-bg-pc-lens]') + '|' + pressedIndex('[data-bg-pc-tint]') + '|' + Math.round(s * 40);
+        const st = state(), key = pressedIndex('[data-bg-pc-lens]') + '|' + Math.round(s * 40);
         if (key !== lastKey) { lastKey = key; paint(lens, Object.assign({}, st.P, { s }), true); ch = true; }
         lens.userData.paintTo = null;
       } else {
@@ -906,7 +905,8 @@ const SPECS = {
     };
     return '十款鏡腳排成一圈的 3D 旋轉展示,可拖曳轉動,正前方那一款會顯示型號與長度';
   },
-  /* 到店七步:捲到哪一步,模型就做到哪一步 */
+  /* 三步驟(2026-12-15 由七步改來):捲到哪一步,模型就做到哪一步。
+     ① 選擇造型:鏡片 → 裝上鏡腳　② 自由設計:切邊→鏡邊→車邊→貼鑽→顏色,自動一樣一樣加　③ 完成作品:轉到另一側再回來 */
   build(v) {
     const FR = '002', LEG = '006', fd = frameData(FR);
     const cutI = cutAt(fd, 150, .74), arcI = arcAt(fd, 200, 258, .74), gems = [diaAt(fd, 118, .78, 'pink', 4.2), diaAt(fd, 101, .84, 'white', 3.2), diaAt(fd, 134, .86, '001', 2.8)];
@@ -914,30 +914,43 @@ const SPECS = {
     const designFor = n => ({ items: [...(n >= 2 ? [cutI] : []), ...(n >= 4 ? [arcI] : []), ...(n >= 5 ? gems : [])], edge: n >= 3 ? edge : null, paint: n >= 6 ? { tint: { hex: '#e8a0b0' } } : null });
     const holder = new THREE.Group(); v.root.add(holder);
     const cap = v.el.querySelector('[data-bg-build-cap]'), items = [...document.querySelectorAll('.bg-steps li')];
-    let pair = null, stage = -1, pop = 1;
-    const set = n => {
+    // 每個步驟要依序播的製作階段(designFor 的 n),以及模型下方顯示的字
+    const PLAY = [[0, 1], [2, 3, 4, 5, 6], [6]];
+    const NAME = ['挑選造型', '搭配鏡腳', '鑽石切邊', '鏡邊加工', '弧型車邊', '鑽石鑲嵌', '鏡片顏色'], HOLD = 1.1;
+    let pair = null, stage = -1, pop = 1, step = -1, queue = [], nextAt = 0, spin = 1;
+    const show = n => {
+      if (cap) cap.textContent = step === 2 ? items[2].querySelector('h3').textContent : NAME[n];
       if (n === stage) return; stage = n;
       if (pair) { holder.remove(pair.group); disposeTree(pair.group); }
       pair = buildPair(FR, n >= 1 ? LEG : null, designFor(n)); holder.add(pair.group); pop = 0;
-      items.forEach((li, i) => li.classList.toggle('is-active', i === n));
-      if (cap && items[n]) cap.textContent = items[n].querySelector('b').textContent + '　' + items[n].querySelector('h3').textContent;
+      v.dirty = true;
+    };
+    const set = i => {
+      if (i === step || !PLAY[i]) return; step = i;
+      items.forEach((li, k) => li.classList.toggle('is-active', k === i));
+      queue = REDUCE ? PLAY[i].slice(-1) : PLAY[i].slice();
+      show(queue.shift()); nextAt = 0;
+      if (i === 2 && !REDUCE) spin = 0;
       v.dirty = true;
     };
     const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) set(items.indexOf(e.target)); }); },
       { rootMargin: matchMedia('(max-width: 900px)').matches ? '-72% 0px -24% 0px' : '-46% 0px -50% 0px' });
     items.forEach((li, i) => { io.observe(li); li.addEventListener('click', () => set(i)); });
     set(0);
-    fit(v, 0, -4, -38, 76, 76);
+    fit(v, 0, -4, -38, 82, 82);   // 左右擺動時留夠邊才不會切到
     v.update = t => {
+      if (queue.length) { if (!nextAt) nextAt = t + HOLD; else if (t >= nextAt) { show(queue.shift()); nextAt = t + HOLD; } }   // 只在看得到時才往下播
       pop = Math.min(1, pop + .045); const s = 1 + Math.sin(pop * Math.PI) * .05;
+      spin = Math.min(1, spin + .009);
       holder.scale.setScalar(s);
-      holder.rotation.y = (REDUCE ? -.55 : -.55 + Math.sin(t * .35) * .35) + v.user.y; holder.rotation.x = .14 + v.user.x;
-      return pop < 1;
+      holder.rotation.y = (REDUCE ? -.55 : -.55 + Math.sin(t * .35) * .35) + Math.sin(smooth(0, 1, spin) * Math.PI) * 1.1 + v.user.y;   // 完成時轉到另一側再回來;不轉整圈 —— 鏡腳會掃到鏡頭前面擋住畫面
+      holder.rotation.x = .14 + v.user.x;
+      return pop < 1 || spin < 1 || queue.length > 0;
     };
     return '3D 示意:隨著步驟一步步完成的眼鏡';
   },
   /* 拆解圖(主視覺下方,黏住約兩個半螢幕):往下捲,零件散開、標出每一個能選的地方;捲到底再組回去。
-     標註的名稱就是「到店七步」裡的步驟名。減少動態的人:不黏住,直接停在散開的樣子 */
+     減少動態的人:不黏住,直接停在散開的樣子 */
   parts(v) {
     const FR = '001', fd = frameData(FR);
     const cutI = cutAt(fd, 150, .74), arcI = arcAt(fd, 200, 258, .74);
