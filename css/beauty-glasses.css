@@ -305,6 +305,13 @@
 .bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; border-radius: 4px; }
 .bg-legs figcaption { margin-top: 10px; text-align: center; font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-mauve); }
 
+/* 理念區的短標語(三扇窗下面) */
+.bg-slogan {
+  margin: 64px 0 0; font-family: var(--bg-kai); font-weight: 300; font-size: clamp(22px, 2.8vw, 34px); line-height: 1.6; letter-spacing: 4px; color: var(--bg-plum);
+  word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
+}
+.bg-slogan::before { content: ""; display: block; width: 56px; height: 2px; margin: 0 auto 22px; border-radius: 2px; background: var(--bg-grad); }
+
 /* 感光變色 / 手工染色 擇一(兩者不能同時做) */
 .bg-pick { margin-top: 40px; }
 .bg-pick-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 22px; align-items: center; max-width: 900px; margin: 30px auto 0; }
