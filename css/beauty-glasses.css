@@ -269,12 +269,17 @@
 .bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; border-radius: 4px; }
 .bg-legs figcaption { margin-top: 10px; text-align: center; font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-mauve); }
 
-/* 理念區的短標語(原本上面有三扇窗卡片,2026-12-15 使用者要求刪除) */
+/* 設計理念:只有文字的過場(原本的三扇窗卡片 2026-12-15 使用者要求刪除)。
+   底色從上一區(拆解圖)結尾的淡紫接著往下,漸層到下一區的米白 —— 兩頭都不能有色塊的切線,
+   所以不用 .bg-sec--lilac(它右上角有粉色光暈,接在拆解圖下面會露出一條橫線) */
+.bg-idea { padding: 56px 0 72px; background: linear-gradient(180deg, var(--bg-lilac) 0%, var(--bg-cream) 100%); }
+.bg-idea .bg-head { margin-bottom: 26px; }
+.bg-idea .bg-text { margin-bottom: 0; }
+/* 短標語是標題下的副標,字級要明顯比標題小,不然兩句大字會互搶 */
 .bg-slogan {
-  margin: 40px 0 0; font-family: var(--bg-kai); font-weight: 300; font-size: clamp(22px, 2.8vw, 34px); line-height: 1.6; letter-spacing: 4px; color: var(--bg-plum);
+  margin: 0; font-family: var(--bg-kai); font-weight: 400; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.7; letter-spacing: 3px; color: var(--bg-mauve);
   word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
 }
-.bg-slogan::before { content: ""; display: block; width: 56px; height: 2px; margin: 0 auto 22px; border-radius: 2px; background: var(--bg-grad); }
 
 /* 感光變色 / 手工染色 擇一(兩者不能同時做) */
 .bg-pick { margin-top: 40px; }
@@ -503,6 +508,7 @@
 .bg-motion .bg-parts-stick { position: sticky; top: var(--bg-top); height: calc(100vh - var(--bg-top)); height: calc(100svh - var(--bg-top)); padding: 28px 0 22px; overflow: hidden; }
 .bg-motion .bg-parts-bar, .bg-motion .bg-hscroll-bar { display: block; position: relative; flex: none; width: 140px; height: 2px; margin: 18px auto 0; background: var(--bg-line); border-radius: 2px; }
 .bg-motion .bg-parts-bar i, .bg-motion .bg-hscroll-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%); background: var(--bg-grad); border-radius: 2px; }
+.bg-motion .bg-parts-bar { opacity: calc((1 - var(--p, 0)) * 12); }   /* 快跑完時淡出,不然離開這一區時會剩一條線孤零零掛在中間 */
 
 /* ② 捲動換色、③ 太陽升起:鏡片黏住,旁邊的字一段一段捲上來 */
 .bg-scrolly-track[hidden] { display: none; }
