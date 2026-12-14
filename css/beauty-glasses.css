@@ -165,42 +165,6 @@
   background: linear-gradient(160deg, #fff7f9, #f2eaf8);
 }
 
-/* 設計理念三卡:跟主視覺同一款拱門窗(半圓頂、白邊 + 半透明外框、粉紫漸層),2026-12-10 使用者指定 */
-.bg-cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 56px; }
-.bg-card {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;
-  aspect-ratio: 4 / 5; padding: 30% 22px 10%;   /* 從同一高度開始排,三扇的編號與標題才會對齊 */
-  border-radius: 999px 999px 6px 6px / 999px 999px 6px 6px;
-  background: radial-gradient(60% 42% at 50% 30%, rgba(255,255,255,.85), rgba(255,255,255,0) 70%),
-              linear-gradient(180deg, #f9e3ec 0%, #f3e6f3 55%, #ebe2f6 100%);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 9px rgba(255,255,255,.35), 0 24px 50px rgba(160,110,150,.16);
-}
-.bg-card small {
-  display: inline-block; padding: 2px 16px; margin-bottom: 14px; border: 1px solid var(--bg-gold); border-radius: 50%;
-  font-family: var(--bg-didot); font-style: italic; font-size: 16px; color: var(--bg-pink);
-}
-.bg-card h3 { margin: 0 0 10px; font-family: var(--bg-serif); font-size: 26px; letter-spacing: 4px; }
-.bg-card p { margin: 0; color: var(--bg-sub); font-size: 14.5px; line-height: 1.8; }
-/* 3D 翻入(12-10 使用者:手電筒拿掉,改搭配 3D 動畫的捲動效果;取代手電筒)。
-   --t(0→1)由 beauty-glasses.js 依捲動寫入,三扇錯開。--t 沒寫入時預設 1 = 立正,版面照舊。
-   - 窗框:從「往後倒 72°、沉在下面、往畫面深處退」翻起來立正(以底邊為軸)
-   - 窗內的字:比窗框晚到、從下方浮上來(景深)
-   - 一道光:翻起來的途中從窗面左→右掃過(--g 位置、--sh 亮度,也是 JS 算的) */
-.bg-card { position: relative; }
-.bg-card > * { position: relative; z-index: 1; }
-.bg-motion .bg-cards3 { perspective: 1100px; perspective-origin: 50% 0%; }
-.bg-motion .bg-card {
-  transform-origin: 50% 100%; will-change: transform;
-  transform: translate3d(0, calc((1 - var(--t, 1)) * 150px), calc((1 - var(--t, 1)) * -180px)) rotateX(calc((1 - var(--t, 1)) * 72deg));
-  opacity: calc(.1 + var(--t, 1) * 1.4);
-}
-.bg-motion .bg-card > * { transform: translateY(calc((1 - var(--t, 1)) * 60px)); opacity: calc(var(--t, 1) * 2.2 - 1.1); }
-.bg-motion .bg-card::after {
-  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.9) 50%, rgba(255,255,255,0) 60%) no-repeat;
-  background-size: 300% 100%; background-position: calc((1 - var(--g, 1)) * 100%) 0; opacity: var(--sh, 0);
-}
-
 /* 靈感作品:拱門四欄(平板與手機兩欄) */
 .bg-works { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
 .bg-work { text-align: center; }
@@ -305,9 +269,9 @@
 .bg-legs img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 536; object-fit: cover; border-radius: 4px; }
 .bg-legs figcaption { margin-top: 10px; text-align: center; font-family: var(--bg-didot); font-style: italic; font-size: 15px; color: var(--bg-mauve); }
 
-/* 理念區的短標語(三扇窗下面) */
+/* 理念區的短標語(原本上面有三扇窗卡片,2026-12-15 使用者要求刪除) */
 .bg-slogan {
-  margin: 64px 0 0; font-family: var(--bg-kai); font-weight: 300; font-size: clamp(22px, 2.8vw, 34px); line-height: 1.6; letter-spacing: 4px; color: var(--bg-plum);
+  margin: 40px 0 0; font-family: var(--bg-kai); font-weight: 300; font-size: clamp(22px, 2.8vw, 34px); line-height: 1.6; letter-spacing: 4px; color: var(--bg-plum);
   word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
 }
 .bg-slogan::before { content: ""; display: block; width: 56px; height: 2px; margin: 0 auto 22px; border-radius: 2px; background: var(--bg-grad); }
@@ -472,9 +436,6 @@
   .bg-arc-text { margin-top: 34px; margin-bottom: -80px; }
   .bg-arc-text text { font-size: 27px; letter-spacing: 3px; }
   .bg-poster-type { margin-top: -52px; }
-  .bg-cards3 { grid-template-columns: 1fr; gap: 30px; }
-  /* 手機一張一列:窗戶收窄、不鎖比例,免得三扇大窗佔掉三個螢幕 */
-  .bg-card { width: min(100%, 280px); margin: 0 auto; aspect-ratio: auto; padding: 92px 20px 34px; }
   .bg-works { gap: 30px 14px; }
   .bg-work h3 { font-size: 18px; letter-spacing: 2px; }
   .bg-work p:last-child { font-size: 12.5px; }

@@ -264,25 +264,6 @@
       });
     });
 
-    /* 理念三扇窗:3D 翻入(12-10 使用者:不要手電筒,改搭配 3D 動畫的捲動效果)
-       --t 0→1 跟著捲動走:窗戶從「往後倒、沉在下面」翻起來立正;三扇錯開(左→中→右),
-       窗內的字比窗框晚一點到(景深),翻起來的同時一道光從窗面掃過。往回捲就倒回去。 */
-    var wins = $$('.bg-cards3 .bg-card');
-    if (wins.length) onScroll(function () {
-      var vh = innerHeight, wide = !NARROW.matches;
-      wins.forEach(function (c, i) {
-        var r = c.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
-        // 桌機三扇並排:同一個起點、依序錯開;手機一扇一列:各自算
-        var lag = wide ? i * .12 : 0;
-        var p = (vh * .98 - r.top) / (vh * .55) - lag, t = clamp(p, 0, 1);
-        var e = 1 - Math.pow(1 - t, 2.2);                       // 收尾放慢,立正時不會「咚」一下
-        var g = clamp((t - .45) / .55, 0, 1);                    // 光從翻到一半開始掃
-        c.style.setProperty('--t', e.toFixed(3));
-        c.style.setProperty('--g', g.toFixed(3));
-        c.style.setProperty('--sh', (Math.sin(Math.PI * g) * .9).toFixed(3));
-      });
-    });
-
     /* 照片揭幕:照片與展示框捲進畫面時由下往上掀開,裡面的畫面同時從放大縮回 */
     var rvSel = '.bg-work .bg-arch, .bg-shot--wide, .bg-figure .bg-arch, .bg-figure .bg-halo, .bg-gem-v, .bg-legs figure, .bg-leg3d, .bg-end-card';
     var rvIO = new IntersectionObserver(function (es) {
