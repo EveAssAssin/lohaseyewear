@@ -2,6 +2,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   ensureLegalAssets();
   await loadLayout();
 
+  // 從後台「頁尾管理」拿最新頁尾覆蓋。
+  // ⚠ 放在最前面：下面任何一個 init 出錯都會中斷這個函式，放最後的話頁尾就跟著停在備用版
+  applyDynamicFooter();
+
   initMobileMenu();
   initMobileDropdown();
   initMegaMenuScrollLock();
@@ -9,9 +13,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   initCookieBanner();
   initMemberLink();
   applyMemberPill();
-
-  // 啟動：嘗試從 Supabase 拿動態頁尾資料覆蓋
-  applyDynamicFooter();
 });
 
 /* 自動載入 legal-modal.js + legal.css (隱私權 / 服務條款 modal)
@@ -64,33 +65,25 @@ async function loadLayout() {
   }
 }
 
-/* === 動態頁尾：fetch footer.html 後從 Supabase site_settings 撈最新資料覆蓋 === */
+/* === 動態頁尾：fetch footer.html 後從 Supabase site_settings 撈最新資料覆蓋 ===
+   ⚠ 直接打 REST，不要改回「等頁面上的 LohasSupabase」——
+   2026-12-15 發現有 19 個頁面（門市據點、商店街、壽星生日禮、美妝眼鏡…）沒有載入 supabase.js，
+   等不到就安靜地停在 footer.html 的備用版，頁尾跟首頁不一樣、很多連結是空的。
+   這裡自己讀，任何頁面只要載 layout.js 就會拿到同一份。
+   金鑰是公開的 anon key（跟 js/supabase.js 同一把，換的時候兩邊一起換）。 */
+const FOOTER_API = 'https://hqdmyxxrskvllkcedybl.supabase.co/rest/v1/site_settings?key=eq.footer&select=value';
+const FOOTER_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhxZG15eHhyc2t2bGxrY2VkeWJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc1MzkxMDIsImV4cCI6MjA5MzExNTEwMn0.OsHmLXwgQvxxZ2MTCULxhYmDt3fMO6x9RXohn_eP1RM';
 async function applyDynamicFooter() {
-  // 等 Supabase ready (最多重試 20 次,每次 100ms = 2 秒)
-  let sb = null;
-  for (let i = 0; i < 20; i++) {
-    sb = window.LohasSupabase
-      && window.LohasSupabase.getClient
-      && window.LohasSupabase.getClient();
-    if (sb) break;
-    await new Promise(r => setTimeout(r, 100));
-  }
-  if (!sb) {
-    console.warn('[layout] Supabase 未 ready,使用 footer.html 靜態內容');
-    return;
-  }
-
   try {
-    const { data, error } = await sb
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'footer')
-      .maybeSingle();
-    if (error || !data || !data.value) return;
-    window._lohasFooterCfg = data.value;
-    renderFooter(data.value);
+    const res = await fetch(FOOTER_API, { headers: { apikey: FOOTER_ANON_KEY } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    const cfg = rows && rows[0] && rows[0].value;
+    if (!cfg) return;
+    window._lohasFooterCfg = cfg;
+    renderFooter(cfg);
     // 同步更新全站 LINE CTA (有 data-line-cta 屬性的 a)
-    syncLineCtas(data.value);
+    syncLineCtas(cfg);
   } catch (e) {
     console.warn('[layout] 動態頁尾載入失敗:', e);
   }

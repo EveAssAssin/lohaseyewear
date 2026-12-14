@@ -462,6 +462,7 @@ body.no-scroll {
     font-family: "PingFang TC", "Helvetica Neue", "Light", sans-serif;
     font-weight: 400;
     letter-spacing: 0.5px;
+    line-height: 1.6;   /* 寫死,不要繼承各頁 body 的行高,否則頁尾高度每頁不同 */
 }
 
 .footer-container {
