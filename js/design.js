@@ -633,8 +633,10 @@
     if (!sb) return Promise.reject(new Error('Supabase 未初始化'));
     var bucket = (window.LohasSupabase.CONFIG || {}).STORAGE_BUCKET || 'gallery-uploads';
     var path = 'design-previews/' + name;
+    /* upsert 一定要 false:true 需要儲存桶開「任何人都能覆蓋檔案」的權限
+       (2026-12-15 收掉)。檔名不重複由 buildImages 的 stamp 負責。 */
     return sb.storage.from(bucket)
-      .upload(path, blob, { contentType: 'image/png', upsert: true })
+      .upload(path, blob, { contentType: 'image/png', upsert: false })
       .then(function (res) {
         if (res.error) throw res.error;
         return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
@@ -643,7 +645,9 @@
 
   /* 產出並上傳兩張圖,回傳 { preview_url, guide_url }。 */
   function buildImages() {
-    var stamp = State.design.id + '-' + Date.now();
+    // 加亂數:兩個人同一毫秒做同一張刻圖時,檔名才不會撞在一起
+    var stamp = State.design.id + '-' + Date.now() + '-' +
+                Math.random().toString(36).slice(2, 8);
     // 字型沒載完就畫,加工圖的中文會變成系統預設字體(甚至豆腐字)
     return Promise.all([
       loadImage(proxied(State.product.image)),

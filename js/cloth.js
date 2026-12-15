@@ -1111,8 +1111,10 @@
     var sb = window.LohasSupabase && window.LohasSupabase.getClient();
     if (!sb) return Promise.reject(new Error('儲存服務未就緒'));
     var bucket = (window.LohasSupabase.CONFIG || {}).STORAGE_BUCKET || 'gallery-uploads';
+    /* upsert 一定要 false:true 需要儲存桶開「任何人都能覆蓋檔案」的權限
+       (2026-12-15 收掉)。檔名帶時間與亂數,不會重複。 */
     return sb.storage.from(bucket)
-      .upload(path, blob, { contentType: type, upsert: true })
+      .upload(path, blob, { contentType: type, upsert: false })
       .then(function (res) {
         if (res.error) throw res.error;
         return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;

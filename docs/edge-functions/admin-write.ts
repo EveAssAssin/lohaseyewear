@@ -41,7 +41,7 @@ const AUTH_FN = `${SUPABASE_URL}/functions/v1/auth-session`;
 
 const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
-const CODE_VERSION = '2026-10-22 · banners 加 start_at / end_at(排程)';
+const CODE_VERSION = '2026-12-15 · 刪除分享/刻圖時由伺服器刪圖檔(purge_files)';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -258,6 +258,129 @@ const ALLOW: Record<string, Rule> = {
   },
 };
 
+/* ===== 刪資料列時連圖檔一起刪(2026-12-15)=====
+   原本是後台用瀏覽器(anon 身分)直接刪 Storage,所以儲存桶必須開一條
+   「任何人都能刪檔」的政策 —— 而 anon key 是公開的。搬到這裡之後
+   那條政策就能拿掉。
+
+   呼叫端只在 delete 時帶 purge_files: true,【不傳檔案路徑】。
+   🚨 路徑一律由伺服器從那一列讀出來。接受前端傳路徑的話,
+      等於把「任意刪檔」從 Storage 政策搬到這支函式而已。
+
+   即使路徑來自資料列,也還不能全信:客人投稿時圖片網址只驗
+   「是不是自家 Storage」,有心人可以填成首頁 Banner 的網址,
+   等後台刪那則投稿時借刀殺人。所以再加兩道:
+     1. folders:只刪這張表的圖【本來就會放】的資料夾
+     2. usedBy :檔案還被別的資料列用著就留著
+        (刻圖的 SVG 會被眼鏡布/眼鏡盒工單直接引用,
+          刪掉的話師傅那張工單就沒有雕刻檔可用)
+   查不出來有沒有人在用時一律【不刪】—— 留一個孤兒檔沒有損失,
+   刪錯一個救不回來。 */
+type Purge = {
+  cols: string[];
+  folders: string[];
+  usedBy: { table: string; col: string; array?: boolean }[];
+};
+const PURGE: Record<string, Purge> = {
+  gallery_posts: {
+    cols: ['main_image_url', 'image_urls'],
+    folders: ['gallery-uploads/public/', 'gallery-uploads/creator-photos/',
+              'gallery-uploads/collab-photo/'],
+    usedBy: [
+      { table: 'gallery_posts', col: 'main_image_url' },
+      { table: 'gallery_posts', col: 'image_urls', array: true },
+      { table: 'collab_customer_photos', col: 'image_url' },
+    ],
+  },
+  engraving_designs: {
+    cols: ['image_url', 'image_url_png', 'image_url_svg'],
+    // store-uploads 是門市上傳的作品,放在另一個桶子
+    folders: ['engraving-uploads/designs/', 'engraving-uploads/legacy/',
+              'gallery-uploads/store-uploads/'],
+    usedBy: [
+      { table: 'engraving_designs', col: 'image_url' },
+      { table: 'engraving_designs', col: 'image_url_png' },
+      { table: 'engraving_designs', col: 'image_url_svg' },
+      { table: 'cloth_designs', col: 'svg_url' },
+      { table: 'design_submissions', col: 'engraving_url' },
+    ],
+  },
+};
+const PUBLIC_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/`;
+
+/* 從資料列取出所有圖檔網址(去重)。要在刪資料列【之前】讀。 */
+async function imageUrlsOf(table: string, id: unknown): Promise<string[]> {
+  const p = PURGE[table];
+  const { data, error } = await db.from(table)
+    .select(p.cols.join(',')).eq(ALLOW[table].key, id).maybeSingle();
+  if (error) throw error;
+  if (!data) return [];
+  const out = new Set<string>();
+  for (const c of p.cols) {
+    const v = (data as any)[c];
+    for (const u of (Array.isArray(v) ? v : [v])) {
+      if (typeof u === 'string' && u) out.add(u);
+    }
+  }
+  return [...out];
+}
+
+/* 要在刪資料列【之後】呼叫 —— 這樣 usedBy 查到的就一定是別的資料列。
+   回傳 removed 刪掉的、kept 刻意留著的、failed 想刪但沒刪成的。
+   這裡【不丟例外】:資料列已經刪了,此時回「失敗」會讓人再按一次。 */
+async function purgeFiles(table: string, urls: string[]) {
+  const p = PURGE[table];
+  const res = { removed: 0, kept: 0, failed: 0 };
+  const byBucket: Record<string, string[]> = {};
+
+  for (const url of urls) {
+    const full = url.startsWith(PUBLIC_PREFIX) ? url.slice(PUBLIC_PREFIX.length) : '';
+    const okPath = /^[\w\-./]+$/.test(full) && full.indexOf('..') < 0
+      && p.folders.some((f) => full.startsWith(f) && full.length > f.length);
+    if (!okPath) {
+      console.warn('[admin-write] 不在可刪範圍,圖檔保留', table, url.slice(0, 200));
+      res.kept++;
+      continue;
+    }
+
+    let used = false;
+    for (const ref of p.usedBy) {
+      const q = db.from(ref.table).select(ref.col).limit(1);
+      const { data, error } = await (ref.array
+        ? q.contains(ref.col, [url]) : q.eq(ref.col, url));
+      if (error || (data && data.length)) {
+        console.warn('[admin-write] 圖檔保留:' + (error
+          ? '查不到有沒有人在用(' + error.message + ')'
+          : ref.table + '.' + ref.col + ' 還在用'), full);
+        used = true;
+        break;
+      }
+    }
+    if (used) { res.kept++; continue; }
+
+    const cut = full.indexOf('/');
+    const bucket = full.slice(0, cut);
+    (byBucket[bucket] = byBucket[bucket] || []).push(full.slice(cut + 1));
+  }
+
+  for (const bucket of Object.keys(byBucket)) {
+    const paths = byBucket[bucket];
+    try {
+      const { data, error } = await db.storage.from(bucket).remove(paths);
+      if (error) throw error;
+      // 以【實際刪掉的】計數:檔案不存在時不會報錯,只是回傳的清單比較短
+      const n = (data || []).length;
+      res.removed += n;
+      res.failed += Math.max(0, paths.length - n);
+      if (n < paths.length) console.warn('[admin-write] 有圖檔沒刪到', bucket, paths);
+    } catch (e) {
+      console.error('[admin-write] 刪圖檔失敗', bucket, paths, (e as Error).message);
+      res.failed += paths.length;
+    }
+  }
+  return res;
+}
+
 async function erpidFromToken(token: string): Promise<string> {
   if (!token) return '';
   try {
@@ -454,8 +577,23 @@ Deno.serve(async (req) => {
         if (matchVal === undefined || matchVal === null || matchVal === '') {
           return reply('006', { message: '缺少 ' + rule.key }, 400);
         }
+        /* purge_files:這一列的圖檔一起刪。順序固定是
+           讀網址 → 刪資料列 → 刪圖檔。先刪圖檔的話,資料列刪失敗時
+           前台會留下一則圖片全破的作品。 */
+        const purge = body.purge_files === true;
+        if (purge && !PURGE[table]) {
+          return reply('006', { message: '這張表不支援連圖檔一起刪' }, 400);
+        }
+        const urls = purge ? await imageUrlsOf(table, matchVal) : [];
+
         const { error } = await db.from(table).delete().eq(rule.key, matchVal);
         if (error) throw error;
+
+        if (purge) {
+          const files = await purgeFiles(table, urls);
+          console.log('[admin-write] ' + caller + ' delete ' + table + ' ' + matchVal, files);
+          return reply('200', { data: { files } });
+        }
       }
       /* 刪除【不檢查影響幾列】:後台有幾處是「先刪掉本月的,再新增」,
          本來就常常是 0 列。把 0 列當失敗會讓那個流程每次都報錯。 */

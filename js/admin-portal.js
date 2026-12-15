@@ -82,11 +82,14 @@
   var ADMIN_READ_FN =
     'https://hqdmyxxrskvllkcedybl.supabase.co/functions/v1/admin-read';
 
-  /* adminWrite(表, 動作, 資料, 單筆條件, 多筆條件)
+  /* adminWrite(表, 動作, 資料, 單筆條件, 多筆條件, 選項)
        資料      物件 = 一筆;陣列 = 一批(upsert 用)
        單筆條件  delete / update 用
-       多筆條件  陣列,delete 一次刪多筆用(聯名子表) */
-  async function adminWrite(table, op, row, matchValue, matchValues) {
+       多筆條件  陣列,delete 一次刪多筆用(聯名子表)
+       選項      { purgeFiles: true } —— 單筆 delete 時,那一列的圖檔
+                 由伺服器一起刪(只支援 gallery_posts / engraving_designs),
+                 回傳 { files: { removed, kept, failed } } */
+  async function adminWrite(table, op, row, matchValue, matchValues, opt) {
     const token = (window.LohasAuth && window.LohasAuth.getToken)
       ? window.LohasAuth.getToken() : '';
     const payload = { token: token, table: table, op: op };
@@ -94,6 +97,7 @@
     else if (row) payload.row = row;
     if (matchValue !== undefined && matchValue !== null) payload.match_value = matchValue;
     if (Array.isArray(matchValues)) payload.match_values = matchValues;
+    if (opt && opt.purgeFiles) payload.purge_files = true;
 
     const r = await fetch(ADMIN_WRITE_FN, {
       method: 'POST',
@@ -162,6 +166,23 @@
      ⚠ 不要在那些檔案裡各寫一份 —— 三份呼叫器遲早會分岔,
        而分岔的樣子是「某一頁的後台寫入沒有驗管理員」。 */
   window.LohasAdminWrite = adminWrite;
+
+  /* 刪資料列 + 圖檔之後的提示。
+     資料已經刪了,但圖檔沒刪乾淨時要【看得見】—— 以前只寫在 console,
+     按的人以為刪掉了,檔案其實還在公開網址上。
+     files 不存在 = 線上的 admin-write 還是舊版(不認得 purge_files)。 */
+  async function reportPurge(res, okText) {
+    const f = res && res.files;
+    if (f && !f.kept && !f.failed) { LohasUI.toast(okText, 'ok'); return; }
+    if (!f) {
+      await LohasUI.alert('資料已刪除,但圖檔沒有刪掉(後端函式 admin-write 還沒更新)。');
+      return;
+    }
+    const why = [];
+    if (f.kept)   why.push(f.kept + ' 個圖檔保留(還有別的資料在用,或不在可刪的資料夾)');
+    if (f.failed) why.push(f.failed + ' 個圖檔沒刪到(可能原本就不在了)');
+    await LohasUI.alert('資料已刪除。\n\n· ' + why.join('\n· '));
+  }
 
   function escapeHtml(str) {
     if (str == null) return '';
@@ -4905,9 +4926,9 @@
           hint.style.color = 'var(--lohas-mute)';
           hint.textContent = '上傳 KOL 主圖中...';
           const ext = (AGState.kolMainFile.name || '').split('.').pop()?.toLowerCase() || 'jpg';
-          const filePath = `creator-kol/${finalId}-${Date.now()}.${ext}`;
+          const filePath = `creator-kol/${finalId}-${Date.now()}-${crypto.randomUUID()}.${ext}`;
           const { error: upErr } = await sb.storage.from(SUPABASE_BUCKET)
-            .upload(filePath, AGState.kolMainFile, { cacheControl: '3600', upsert: true });
+            .upload(filePath, AGState.kolMainFile, { cacheControl: '3600', upsert: false });
           if (!upErr) {
             const { data: urlData } = sb.storage.from(SUPABASE_BUCKET).getPublicUrl(filePath);
             const kolUrl = urlData.publicUrl;
@@ -6567,28 +6588,12 @@
 
     if (!await LohasUI.confirm(`確定永久刪除「${d.name || '(未命名)'}」?\n\n⚠️ 這個動作會永久刪除:\n· 資料庫紀錄\n· Storage 內的圖檔(PNG + SVG)\n\n無法復原!`)) return;
 
-    const sb = getSb();
-    if (!sb) return;
-
     try {
-      // 1. 先刪 Storage 檔案 (從 URL 抓 path)
-      const filesToDelete = [];
-      [d.image_url, d.image_url_png, d.image_url_svg].forEach(url => {
-        const path = mdExtractStoragePath(url);
-        if (path) filesToDelete.push(path);
-      });
-
-      if (filesToDelete.length) {
-        const { error: storageErr } = await sb.storage
-          .from('engraving-uploads')
-          .remove(filesToDelete);
-        if (storageErr) {
-          console.warn('[manage-designs] Storage 刪除部分失敗(資料庫照刪):', storageErr);
-        }
-      }
-
-      // 2. 刪資料庫紀錄
-      await adminWrite('engraving_designs', 'delete', null, id);
+      /* 1 + 2. 資料庫紀錄與圖檔一起由 admin-write 刪(2026-12-15)。
+         ⚠ 不要改回 sb.storage.remove() —— 那需要「任何人都能刪檔」的
+           儲存桶政策。 */
+      const purged = await adminWrite('engraving_designs', 'delete', null, id, null,
+        { purgeFiles: true });
 
       // 2.5 連這張刻圖的客服對話一起刪 (避免孤兒對話 → 會員端紅點消不掉)
       /* ⚠ 原本是 .delete().eq('design_id', id) —— 非主鍵條件。
@@ -6608,21 +6613,12 @@
       // 3. 同步本地狀態
       mdState.designs = mdState.designs.filter(x => String(x.id) !== String(id));
       mdApplyFilters();
-      LohasUI.toast('已永久刪除', 'ok');
+      await reportPurge(purged, '已永久刪除');
 
     } catch (err) {
       console.error('[manage-designs] 永久刪除失敗:', err);
       await LohasUI.alert('刪除失敗:' + err.message);
     }
-  }
-
-  // 從完整 publicUrl 抓出 bucket 內的 path
-  // 例如: https://xxx.supabase.co/storage/v1/object/public/engraving-uploads/designs/123/abc.png
-  //   → designs/123/abc.png
-  function mdExtractStoragePath(url) {
-    if (!url || typeof url !== 'string') return null;
-    const m = url.match(/\/engraving-uploads\/(.+)$/);
-    return m ? m[1] : null;
   }
 
 
@@ -6818,43 +6814,21 @@
 
     if (!await LohasUI.confirm(`確定刪除「${p.title || '(未命名)'}」?\n\n⚠️ 這個動作會永久刪除:\n· 資料庫紀錄\n· Storage 內所有圖檔\n\n無法復原`)) return;
 
-    const sb = getSb();
-    if (!sb) return;
-
     try {
-      // 1. 刪 Storage 檔案 (image_urls 是 array)
-      const allImages = [p.main_image_url, ...(p.image_urls || [])].filter(Boolean);
-      const filesToDelete = allImages
-        .map(url => msExtractStoragePath(url))
-        .filter(Boolean);
-
-      if (filesToDelete.length) {
-        // gallery_posts 用的 bucket 名稱(可能是 gallery-uploads,猜測)
-        const { error: storageErr } = await sb.storage
-          .from('gallery-uploads')
-          .remove(filesToDelete);
-        if (storageErr) {
-          console.warn('[manage-shares] Storage 刪除部分失敗(資料庫照刪):', storageErr);
-        }
-      }
-
-      // 2. 刪資料庫紀錄
-      await adminWrite('gallery_posts', 'delete', null, id);
+      /* 資料庫紀錄與圖檔一起由 admin-write 刪(2026-12-15)。
+         ⚠ 不要改回 sb.storage.remove() —— 那需要「任何人都能刪檔」的
+           儲存桶政策。 */
+      const purged = await adminWrite('gallery_posts', 'delete', null, id, null,
+        { purgeFiles: true });
 
       msState.posts = msState.posts.filter(x => String(x.id) !== String(id));
       msApplyFilters();
-      LohasUI.toast('已刪除', 'ok');
+      await reportPurge(purged, '已刪除');
 
     } catch (err) {
       console.error('[manage-shares] 刪除失敗:', err);
       await LohasUI.alert('刪除失敗:' + err.message);
     }
-  }
-
-  function msExtractStoragePath(url) {
-    if (!url || typeof url !== 'string') return null;
-    const m = url.match(/\/gallery-uploads\/(.+)$/);
-    return m ? m[1] : null;
   }
 
 
