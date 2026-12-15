@@ -408,6 +408,16 @@ ERP 建檔失敗;**曾被駁回(`rejected`)的作品重送**(駁回多半是侵�
   導覽器若傳門市 ERP 客編就對不到 —— 「官網看得到幾十件、導覽器只有兩三張」先查這個。
   2026-12-11 部署 v1.8:每次查詢記一行 log(送來的 `erpId`、上傳件數、上架件數、收藏件數,不印姓名手機),
   到該函式的 Logs 搜尋 `[store-design-by-member] 查詢` 就知道導覽器送的是哪個號碼。
+- 🚨 **左手清單實際打的是 `engrave`,不是 `store-design-list`**(2026-12-15 看呼叫紀錄確認:來源 IP 45.77.177.206,一天兩百多次)。
+  `engrave` 不帶參數=全部上架、帶 `id`=單件(不看上下架)、帶 `erpId`=那個人的上傳＋收藏。12-11 只改了 `store-design-list`,
+  所以上架 1001 件時最新的「複雜R」官網看得到、左手搜不到。2026-12-15 `engrave` 已改分批(v21),格式與金鑰不變;
+  同樣內含金鑰,**不能進 repo**。`engrave-staging` 沒改,仍是舊版。
+- **下架／垃圾桶的作品左手清單看不到,是規則不是故障**(2026-12-15 Louis 確認規則不變)。有人說「左手找不到某張圖」先查 `is_show`。
+- **門市上傳只有 SVG,PNG 由 `store-design-png` 自動補**(2026-12-15):pg_cron `store-design-png` 每 5 分鐘檢查,
+  有缺(7 天內建立、approved／pending)才叫;只填空的 `image_url_png`。既有 177 件已補完。原始碼 `docs/edge-functions/store-design-png.ts`。
+  PNG 畫面範圍刻意與 SVG 相同、不裁邊(預覽用 PNG、製作用 SVG,範圍不同大小會對不起來)。
+- ⚠ 更正:上面說「`creator_id` 1756… 是官網會員編號(mid)」不準。12-15 對 `cloth_designs`／`design_submissions` 的 erpid 與 mid,
+  **1756… 與 28… 都是 ERP 客編**(新舊兩種號段),目前沒看到「編號對不上」的案例。
 - 查導覽器實際打了什麼:Dashboard → Logs → Explorer(ClickHouse 語法,`FROM logs WHERE source = 'edge_logs'`,
   欄位在 `log_attributes['request.search']`,一定要加 `LIMIT`;時間範圍拉超過 24 小時會一律回空)。
   呼叫端 user agent 是 `Deno/…`(我方函式代查),看不到 referer/origin。
