@@ -223,6 +223,46 @@
     } catch (_e) { saveToken(""); }
   }
 
+  /* ---------- 從哪裡來(2026-12-15,市場部) ----------
+     送出預約時帶 src_page / src_ref / src_utm。進站來源由 js/layout.js 在第一頁記下來。
+     🚨 src_page 只留 erpid、id 兩個參數:商城取貨會把姓名電話放在網址上,不能跟著寫進資料表。 */
+  function srcPage() {
+    const keep = new URLSearchParams();
+    const now = new URLSearchParams(location.search);
+    ["erpid", "id"].forEach(k => { if (now.get(k)) keep.set(k, now.get(k)); });
+    const qs = keep.toString();
+    return (location.origin + location.pathname + (qs ? "?" + qs : "")).slice(0, 500);
+  }
+  function srcFields() {
+    const out = {};
+    try {
+      out.src_page = state.srcPage || srcPage();
+      const l = root.LohasLanding && root.LohasLanding.get();   // 樂活 App 內固定是 null
+      if (l && l.ref) out.src_ref = l.ref;
+      if (l && l.utm) out.src_utm = l.utm;
+    } catch (_e) {}
+    return out;
+  }
+
+  /* ---------- 每一步的追蹤事件(2026-12-15,市場部;GTM 會自動轉送到 GA) ----------
+     1_store → 2_staff → 3_service → 4_date → 5_time → 6_confirm
+     同一次開啟裡,同一步只送一次;換了門市或項目才會再送,免得客人逐一點顧問就灌爆數字。
+     ⚠ 還沒選的 store / service 要明確給 undefined,不能省略這個 key ——
+       GTM 會沿用上一個事件的值,省略的話換門市之後會帶到舊的項目。
+     🚨 不要帶顧問姓名、客人姓名、電話。 */
+  function stepEvent(step) {
+    if (PREVIEW) return;
+    try {
+      const store = (state.store && state.store.name) || undefined;
+      const service = state.selSvc ? svcName(state.selSvc) : undefined;
+      const key = [step, store, service].join("|");
+      if (state.stepSent.has(key)) return;
+      state.stepSent.add(key);
+      root.dataLayer = root.dataLayer || [];
+      root.dataLayer.push({ event: "booking_step", step, store, service });
+    } catch (_e) {}
+  }
+
   /* ---------- 開關 ---------- */
   async function open(opts) {
     opts = opts || {};
@@ -236,7 +276,8 @@
       weekFrom: null, days: null, selDay: null, selSlot: null, submitting: false, done: null,
       otp: { sent: false, busy: false, hint: "" },
       mine: { loading: false, list: null, err: "" },
-      storePickOpen: false, regionKey: null, pendingErp: null, memberExchangeFailed: false
+      storePickOpen: false, regionKey: null, pendingErp: null, memberExchangeFailed: false,
+      srcPage: srcPage(), stepSent: new Set()
     });
     state.member = readMember();
     const m = state.member;
@@ -265,7 +306,10 @@
       if (cfg && cfg.max_days_ahead) state.maxDays = cfg.max_days_ahead;
       state.bkStores = stores || [];
       if (cfg && cfg.enabled === false) state.loadErr = "線上預約暫停中,請直接致電門市。";
-      if (state.store) await loadStore(String(state.store.erpid), opts.preselectEmployeeErpId);
+      if (state.store) {
+        stepEvent("1_store");   // 從門市頁進來:門市已經選好了
+        await loadStore(String(state.store.erpid), opts.preselectEmployeeErpId);
+      }
     } catch (e) {
       state.loadErr = e.message || "讀取預約資料失敗";
     }
@@ -321,7 +365,7 @@
         const e = state.employees.find(x => String(x.erpid) === String(preselectErp));
         hit = e && state.staff.find(s => s.name === norm(e.name));
       }
-      if (hit) pickStaff(hit);
+      if (hit) { pickStaff(hit); stepEvent("2_staff"); }
     }
   }
 
@@ -846,18 +890,22 @@
       try { await loadStore(erp); } catch (e) { state.staff = []; }
       if (state.pendingErp !== erp) return;   // 客人換店的速度比網路快:丟掉舊的結果
       state.staffLoading = false;
+      if (state.store) stepEvent("1_store");
       renderBody();
     });
     on("[data-staff]", el => {
       const s = state.staff.find(x => x.key === el.dataset.staff);
       if (!s) return;
       pickStaff(s);
+      stepEvent("2_staff");
+      if (state.selSvc) stepEvent("3_service");   // 活動頁只有一個項目,選顧問時就自動選好了
       renderBody();
     });
     on("[data-svc]", el => {
       const svc = state.selStaff && state.selStaff.services.find(x => String(x.id) === el.dataset.svc);
       if (!svc) return;
       state.selSvc = svc; state.days = null; state.selSlot = null;
+      stepEvent("3_service");
       renderBody();
     });
     on("[data-week]", el => {
@@ -869,11 +917,13 @@
     on("[data-day]", el => {
       if (el.classList.contains("full")) return;
       state.selDay = el.dataset.day; state.selSlot = null;
+      stepEvent("4_date");
       renderBody();
     });
     on("[data-slot]", el => {
       const day = state.days && state.days.find(d => d.day === state.selDay);
       state.selSlot = day && day.slots.find(s => s.start === el.dataset.slot) || null;
+      if (state.selSlot) { stepEvent("4_date"); stepEvent("5_time"); }   // 日期會自動選好第一天,客人沒點日期就直接挑時段時補送
       renderBody();
     });
     on("[data-f]", el => {
@@ -948,6 +998,7 @@
   /* ---------- 送出 ---------- */
   async function submit() {
     if (state.submitting || !canNext()) return;
+    stepEvent("6_confirm");
     const s = state.selStaff, svc = state.selSvc;
     /* 已登入會員:用官網登入換一把預約 token(伺服器端驗身分與取手機) */
     if (!PREVIEW && !readToken()) await exchangeMemberToken();
@@ -966,6 +1017,7 @@
       /* 會員編號有專用欄位了(Louis 2026-11-12):1~20 位數字,門市在預約詳情看得到。不再寫進 note */
       if (/^\d{1,20}$/.test(state.form.memberNo || "")) body.member_no = state.form.memberNo;
       if (s.any) body.store = state.bkStore.store_erpid; else body.app = s.app;
+      Object.assign(body, srcFields());
       let res;
       if (PREVIEW) {
         console.log("[booking-v2] 預覽模式,不送出:", body);

@@ -1,3 +1,31 @@
+/* === 進站來源(2026-12-15,市場部要在預約資料看到「從哪裡來」) ===
+   客人多半從廣告或貼文進到活動頁,再點到門市頁預約,換頁後網址上的 UTM 就不見了。
+   所以在進站第一頁就記進 sessionStorage,js/booking-v2.js 送出預約時讀出來帶上。
+   - 只記第一次;例外:第一次沒有 UTM、後來同一個分頁又從廣告進來 → 改記廣告那次
+   - 🚨 樂活 App 內一律不記(Apple 審核 5.1.2(i),同 __LOHAS_IN_APP 的規則)
+   - 🚨 來源網址去掉問號後面的參數:那裡可能有別人網站(或商城取貨)帶的姓名電話 */
+(function () {
+  const KEY = "lohas_landing";
+  const KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "fbclid", "gclid"];
+  const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (_e) { return null; } };
+  window.LohasLanding = { get: () => (window.__LOHAS_IN_APP ? null : read()) };
+  if (window.__LOHAS_IN_APP) return;
+  try {
+    const params = new URLSearchParams(location.search);
+    const utm = {};
+    KEYS.forEach(k => { const v = params.get(k); if (v) utm[k] = v.slice(0, 300); });
+    const hasUtm = Object.keys(utm).length > 0;
+    const old = read();
+    if (old && (old.utm || !hasUtm)) return;
+    let ref = null;
+    if (document.referrer) {
+      const u = new URL(document.referrer);
+      if (!/(^|\.)lohasglasses\.com$/i.test(u.hostname)) ref = (u.origin + u.pathname).slice(0, 500);   // 站內換頁不算來源
+    }
+    sessionStorage.setItem(KEY, JSON.stringify({ ref: ref, utm: hasUtm ? utm : null }));
+  } catch (_e) { /* 無痕或關閉儲存:不記,不影響頁面 */ }
+})();
+
 document.addEventListener("DOMContentLoaded", async () => {
   ensureLegalAssets();
   await loadLayout();

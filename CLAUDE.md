@@ -922,6 +922,10 @@ check (store_erpid is not null or created_at < '2026-09-14 12:00:00+08')
   留言第一行自動加【大學生專案】。2026-11-12 已請 Louis 在每間店與每位人員加「學生配鏡」(60 分),
   加了自動生效、不必改程式;加之前全部走「配鏡」。**不收身分證字號**(使用者決定),
   資格與一人一次由門市看學生證。舊的 student.lohasglasses.com 報名站不再從官網連過去。
+- **預約來源與步驟事件(2026-12-15,市場部要求)**:送出預約多帶 `src_page` / `src_ref` / `src_utm`;
+  進站第一頁由 `js/layout.js` 記進 `sessionStorage.lohas_landing`(`window.LohasLanding.get()`),同分頁有效、只記第一次。
+  🚨 樂活 App 內不記也不送(Apple 5.1.2(i));網址只留 `erpid` / `id` 參數 —— 商城取貨會把姓名電話放在網址上。
+  每一步送 `booking_step`(`1_store`~`6_confirm`),**不帶任何姓名電話**;沒選的 `service` 要明確給 `undefined`,省略的話 GTM 會沿用舊值。
 - 「我的預約」`open({ mine: true })`:手機驗證後列出預約、可取消(`/mine`、`/bookings/{id}/cancel`)。
   學生頁的「預約查詢／取消」與預約完成畫面的「我的預約」都開這個。
 
