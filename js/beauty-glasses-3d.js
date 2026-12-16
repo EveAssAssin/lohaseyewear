@@ -3,7 +3,7 @@
    ------------------------------------------------
    模型照門市「鏡你所想」3D 設計系統的做法建:鏡片外型是真的 10 款片型輪廓
    (js/beauty-glasses-3d-data.js)、鏡腳 10 款照實拍照的造型、顏色是系統裡的色碼。
-   鑽石切邊、弧型車邊用 three-bvh-csg 真的從鏡片上削掉,不是貼圖。
+   鑽石切邊、弧形花瓣用 three-bvh-csg 真的從鏡片上削掉,不是貼圖。
 
    架構:全頁只有【一個】WebGL 渲染器(瀏覽器同時能開的 WebGL 數量有限,手機尤其少),
    每個 3D 區塊各自一張 2D canvas;每一幀只算捲到畫面裡的區塊,算完複製過去。
@@ -225,7 +225,7 @@ function arcPoints(p1, p2, p3, n = 64) {
   let sweep = norm(B - A); if (norm(C - A) > sweep) sweep -= 2 * Math.PI;
   const out = []; for (let i = 0; i <= n; i++) { const t = A + sweep * i / n; out.push([ux + r * Math.cos(t), uy + r * Math.sin(t)]); } return out;
 }
-/* ---- 弧型車邊:弧線與鏡片邊緣之間挖一塊凹槽,裡面填鏡邊的顏色 ---- */
+/* ---- 弧形花瓣:弧線與鏡片邊緣之間挖一塊凹槽,裡面填鏡邊的顏色 ---- */
 function arcRegion(fd, it) {
   const P = fd.L, n = P.length, pts = arcPoints(it.p1, it.p2, it.p3, 96);
   const runs = []; let cur = [];
@@ -345,7 +345,7 @@ function stepPaint(lens, k) {   // 顏色慢慢換過去(每幀呼叫,換完回 
 const ev = new Evaluator(); ev.attributes = ['position', 'normal']; ev.useGroups = false;
 function disposeTree(o) { o.traverse(x => { if (x.geometry && !x.geometry.userData.keep) x.geometry.dispose(); }); }
 function makeLens(fd) { const m = new THREE.Mesh(keep(new THREE.BufferGeometry()), lensMat); m.userData.fd = fd; m.renderOrder = 1; return m; }
-// 套上設計:items = 切邊/車邊/水鑽,edge = 鏡邊,paint = 顏色
+// 套上設計:items = 切邊/花瓣/水鑽,edge = 鏡邊,paint = 顏色
 function applyDesign(lens, D = {}) {
   const fd = lens.userData.fd, items = D.items || [];
   for (const ch of [...lens.children]) { lens.remove(ch); disposeTree(ch); }
@@ -639,7 +639,7 @@ const LOOKS = [
     design: fd => ({ paint: { lens: { hex: '#7046a8' }, s: .85 }, edge: { kind: 'glitter', hex: '#cfd4dc' }, items: [cutAt(fd, 140, .72)] }) },
   { frame: '009', leg: '005', label: '稜光之境：玄川灰染色、玄月黑框線、多刀鑽石切邊',
     design: fd => ({ paint: { tint: { hex: '#9e9ea8' } }, edge: { kind: 'border', hex: '#1f1f22' }, items: [cutAt(fd, 150, .72), cutAt(fd, 215, .76), cutAt(fd, 40, .8)] }) },
-  { frame: '004', leg: '004', label: '暮色幻境：夕月映漸層、丹夜紅框線、弧型車邊、粉鑽',
+  { frame: '004', leg: '004', label: '暮色幻境：夕月映漸層、丹夜紅框線、弧形花瓣、粉鑽',
     design: fd => ({ paint: { tint: { hex: '#c090a0' } }, edge: { kind: 'border', hex: '#8e1f2a' }, items: [arcAt(fd, 200, 262, .72), diaAt(fd, 120, .78, 'pink', 4.2), diaAt(fd, 103, .85, 'pink', 3.2)] }) },
 ];
 
@@ -716,7 +716,7 @@ const SPECS = {
     };
     return '3D 示意:鑽石切邊在鏡片邊緣削出斜切面';
   },
-  /* 弧型車邊:先畫出圓弧,再挖出凹槽填入亮粉 */
+  /* 弧形花瓣:先畫出圓弧,再挖出凹槽填入亮粉 */
   arc(v) {
     const fd = frameData('008'), lens = makeLens(fd), hold = new THREE.Group(); v.root.add(hold);
     const edge = { kind: 'glitter', hex: '#d99a86' };
@@ -742,7 +742,7 @@ const SPECS = {
       hold.rotation.y = (REDUCE ? -.3 : -.3 + Math.sin(t * .5) * .4) + v.user.y; hold.rotation.x = -.15 + v.user.x;
       v.light.position.set(Math.cos(t * .6) * 200, 160, 140);
     };
-    return '3D 示意:弧型車邊在鏡片上車出圓弧凹槽,填入亮粉';
+    return '3D 示意:弧形花瓣在鏡片上車出圓弧凹槽,填入亮粉';
   },
   /* 鏡緣:跟著色票換金蔥/框線 */
   edge(v) {
@@ -906,7 +906,7 @@ const SPECS = {
     return '十款鏡腳排成一圈的 3D 旋轉展示,可拖曳轉動,正前方那一款會顯示型號與長度';
   },
   /* 三步驟(2026-12-15 由七步改來):捲到哪一步,模型就做到哪一步。
-     ① 選擇造型:鏡片 → 裝上鏡腳　② 自由設計:切邊→鏡邊→車邊→貼鑽→顏色,自動一樣一樣加　③ 完成作品:轉到另一側再回來 */
+     ① 選擇造型:鏡片 → 裝上鏡腳　② 自由設計:切邊→鏡邊→花瓣→貼鑽→顏色,自動一樣一樣加　③ 完成作品:轉到另一側再回來 */
   build(v) {
     const FR = '002', LEG = '006', fd = frameData(FR);
     const cutI = cutAt(fd, 150, .74), arcI = arcAt(fd, 200, 258, .74), gems = [diaAt(fd, 118, .78, 'pink', 4.2), diaAt(fd, 101, .84, 'white', 3.2), diaAt(fd, 134, .86, '001', 2.8)];
@@ -916,7 +916,7 @@ const SPECS = {
     const cap = v.el.querySelector('[data-bg-build-cap]'), items = [...document.querySelectorAll('.bg-steps li')];
     // 每個步驟要依序播的製作階段(designFor 的 n),以及模型下方顯示的字
     const PLAY = [[0, 1], [2, 3, 4, 5, 6], [6]];
-    const NAME = ['挑選造型', '搭配鏡腳', '鑽石切邊', '鏡邊加工', '弧型車邊', '鑽石鑲嵌', '鏡片顏色'], HOLD = 1.1;
+    const NAME = ['挑選造型', '搭配鏡腳', '鑽石切邊', '鏡邊加工', '弧形花瓣', '鑽石鑲嵌', '鏡片顏色'], HOLD = 1.1;
     let pair = null, stage = -1, pop = 1, step = -1, queue = [], nextAt = 0, spin = 1;
     const show = n => {
       if (cap) cap.textContent = step === 2 ? items[2].querySelector('h3').textContent : NAME[n];
@@ -1055,7 +1055,7 @@ const SPECS = {
       const moving = Math.abs(p - lastP) > 1e-4; lastP = p;
       return moving;
     };
-    return '3D 拆解圖:一副美妝眼鏡拆開來,標出鑽石切邊、弧型車邊、鏡邊加工、鑽石鑲嵌、鏡片顏色與鏡腳';
+    return '3D 拆解圖:一副美妝眼鏡拆開來,標出鑽石切邊、弧形花瓣、鏡邊加工、鑽石鑲嵌、鏡片顏色與鏡腳';
   },
   /* 鑽進鏡片(工藝區結尾,黏住約兩個螢幕):往下捲,鏡頭一路推近鏡片,穿過去之後畫面淡成下一區的底色 */
   portal(v) {
