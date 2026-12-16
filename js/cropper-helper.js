@@ -160,7 +160,7 @@
           cropper = new window.Cropper(img, {
             aspectRatio,
             viewMode: 1,
-            autoCropArea: 0.9,
+            autoCropArea: (typeof opts.autoCropArea === "number" && opts.autoCropArea > 0 && opts.autoCropArea <= 1) ? opts.autoCropArea : 0.9,   // 呼叫端可指定；1＝預設框整張（鏡你所想刻圖，12-16）
             background: false,
             responsive: true,
             zoomable: true,
