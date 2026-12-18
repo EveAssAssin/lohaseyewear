@@ -1054,6 +1054,6 @@ check (store_erpid is not null or created_at < '2026-09-14 12:00:00+08')
   `preview_url`＝位置圖、`svg_url`＝雕刻檔（只收 glasses／官網 Storage 網址）、`placement.basis='lens_front'`（vx/vy/w/h mm、rot 順時針）。
 - `cloth_designs_product_check` 已加 `lens`（`docs/lens-engrave.sql`）。原始碼 `docs/edge-functions/lg-engrave.ts`。
 - `cloth-lab.js`：`PRODUCT.lens='眼鏡鏡片'`、刻圖寬度預設＝placement.w、位置文字、EZCAD 模擬板＝鏡片大小、DXF 檔名 `lens-…`；
-  `cloth-lab.html` 多「鏡片刻圖」篩選。⚠ `cloth-admin` 的 product 白名單還沒加 `lens`（沒帶＝全部，前端自己濾），筆數是全部的數字；
-  下次照「先按 Download」流程改 cloth-admin 時順手補上。
+  `cloth-lab.html` 多「鏡片刻圖」篩選。⚠ `cloth-admin` 的 product 白名單加 `lens`：**repo 已改（2026-12-18）、線上待部署**（線上 v14 內含通行碼，要照「先按 Download」流程，只改白名單那一行與 code_version）。
+  部署前由 `cloth-lab.js` 頂著：伺服器回來的清單混著別的品項時，自動往後翻頁（最多 10 頁×200 筆）把鏡片刻圖找齊，總數用實際筆數；函式補上後那段不會跑。
 - 師傅要等廠商把做好的眼鏡寄回加工中心才刻（note 有寫）。

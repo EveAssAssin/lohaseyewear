@@ -574,13 +574,32 @@
 
            ⚠ 它補不了筆數:總數仍然是伺服器算的。所以看到「眼鏡盒」
              那一頁是空的、而產線那排還有數字,就表示函式還沒補。 */
-        if (State.product) {
-          State.items = State.items.filter(function (it) {
-            return (it.product || 'cloth') === State.product;
-          });
-        }
+        var raw = d.items || [];
+        var same = function (it) { return (it.product || 'cloth') === State.product; };
+        if (State.product) State.items = raw.filter(same);
         State.total = Number(d.total || State.items.length);
-        render();
+        /* 2026-12-18:伺服器沒照品項篩的時候(回來的清單混著別的品項),往後翻頁把這個品項找齊。
+           起因:cloth-admin 的品項白名單沒有 'lens',選「鏡你所想」時回的是全部品項的前 100 筆,
+           待製作一多,鏡片刻圖就被擠到後面、師傅看不到。函式補上之後這段不會跑(清單不再混品項)。
+           最多再翻 10 頁(每頁 200 筆);翻完總數改用實際找到的筆數,不然會顯示成全部品項的數字。 */
+        var want = State.product, st = State.status;
+        var mixed = want && raw.some(function (it) { return !same(it); });
+        if (!mixed || raw.length >= Number(d.total || 0)) { render(); return; }
+        var got = State.items.slice(), off = raw.length, all = Number(d.total || 0), pages = 0;
+        var more = function () {
+          if (off >= all || pages >= 10) return Promise.resolve();
+          pages++;
+          return call({ action: 'list', status: st, product: want, limit: 200, offset: off }).then(function (x) {
+            var rows = x.items || [];
+            got = got.concat(rows.filter(function (it) { return (it.product || 'cloth') === want; }));
+            off += rows.length;
+            return rows.length ? more() : null;
+          });
+        };
+        return more().then(function () {
+          if (State.product !== want || State.status !== st) return;   // 中途切了分頁:不要蓋掉新的清單
+          State.items = got; State.total = got.length; render();
+        });
       })
       .catch(function (e) {
         /* 通行碼被換掉時要退回輸入畫面,不要留在一個永遠載不出東西的列表。 */

@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
      其他幾支都有 code_version,只有這支沒有。
      每改一次就更新這個字串。 */
   if (req.method === 'GET') {
-    return reply('200', { data: { code_version: '2026-11-03 · 開始製作鎖(客人送出後可改一次)' } });
+    return reply('200', { data: { code_version: '2026-12-18 · 品項篩選加 lens(鏡你所想)' } });
   }
 
   if (req.method !== 'POST') return reply('405', { message: '只接受 POST' }, 405);
@@ -291,7 +291,9 @@ Deno.serve(async (req) => {
        另一種會安靜地堆在看不到的地方。
      ⚠ 用白名單比對,不要把前端字串直接丟進查詢。 */
   const product = String(body.product || '');
-  if (['cloth', 'case'].indexOf(product) >= 0) q = q.eq('product', product);
+  /* 2026-12-18:加 'lens'(鏡你所想・鏡片刻圖)。之前不在白名單 → 選那個分頁時伺服器回的是【全部品項】的前 100 筆,
+     前端再自己濾,待製作一多鏡片刻圖就被擠到看不到。 */
+  if (['cloth', 'case', 'lens'].indexOf(product) >= 0) q = q.eq('product', product);
 
   const keyword = String(body.q || '').trim();
   if (keyword) q = q.or(`erpid.eq.${keyword},member_name.ilike.%${keyword}%`);
