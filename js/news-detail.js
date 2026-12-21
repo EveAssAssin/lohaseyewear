@@ -291,9 +291,9 @@
       </a>`);
     }
     if (showStudent) {
-      buttons.push(`<a href="https://student.lohasglasses.com/"
+      /* 2026-12-21:原本連舊報名站 student.lohasglasses.com(左手時期),改連官網學生頁並直接打開預約 */
+      buttons.push(`<a href="student.html?open=book"
         class="lohas-cta-btn"
-        target="_blank" rel="noopener"
         data-news-cta="student"
         data-news-id="${escAttr(sourceId)}"
         data-news-title="${escAttr(sourceTitle)}">

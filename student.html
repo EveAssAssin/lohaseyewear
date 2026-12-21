@@ -361,6 +361,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (b.hasAttribute("data-student-mine")) window.LohasBookingV2.open({ mine: true });
     else window.LohasBookingV2.open({ student: true });
   });
+
+  /* 網址帶 ?open=book / ?open=mine → 一進來就打開預約 / 我的預約(2026-12-21)。
+     給舊報名站 student.lohasglasses.com 轉址用:客人存在「我的最愛」的舊網址
+     轉過來時直接落在同一個步驟,不必再找按鈕。 */
+  (function () {
+    var m = /[?&]open=(book|mine)(?:&|$)/.exec(location.search);
+    if (!m || !window.LohasBookingV2) return;
+    window.LohasBookingV2.open(m[1] === "mine" ? { mine: true } : { student: true });
+  })();
 </script>
 </body>
 </html>
