@@ -422,6 +422,9 @@
     }
   }
 
+  /* 門市人員先不在官網顯示（Louis 2026-12-22）。改回 true 就恢復顧問卡片與評價上的「給 XX 的評價」 */
+  const SHOW_STAFF = false;
+
   function renderBody() {
     const s = state.store;
     const e = state.employees;
@@ -490,7 +493,9 @@
 
     /* Staff */
     let staffSection;
-    if (e.length === 0) {
+    if (!SHOW_STAFF) {
+      staffSection = "";
+    } else if (e.length === 0) {
       staffSection =
         `<section class="sd-sec">` +
           `<div class="sd-sec-head"><h2>預 約 銷 售 顧 問</h2></div>` +
@@ -677,7 +682,7 @@
           `<div class="sd-review-avatar" style="${avatarStyle}">${initial}</div>` +
           `<div class="sd-review-info">` +
             `<div class="sd-review-member">${memberName}</div>` +
-            `<div class="sd-review-staff">給 ${ev.empName} 的評價</div>` +
+            (SHOW_STAFF ? `<div class="sd-review-staff">給 ${ev.empName} 的評價</div>` : "") +
           `</div>` +
           `<div class="sd-review-score">${stars}</div>` +
         `</div>` +
