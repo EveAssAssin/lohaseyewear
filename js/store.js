@@ -441,7 +441,7 @@
 
     /* Quick stats */
     const stats =
-      `<div class="sd-quick-stats">` +
+      `<div class="sd-quick-stats"${SHOW_STAFF ? "" : ' style="grid-template-columns:repeat(3,1fr)"'}>` +
         `<div class="sd-q-stat">` +
           `<div class="num ${statusClass}">${statusText}</div>` +
           `<div class="lbl">${s.worktime || "-"}</div>` +
@@ -450,10 +450,12 @@
           `<div class="num">${avgScore.toFixed(1)}</div>` +
           `<div class="lbl">平均評分</div>` +
         `</div>` +
-        `<div class="sd-q-stat">` +
-          `<div class="num">${e.length}<small>位</small></div>` +
-          `<div class="lbl">銷售顧問</div>` +
-        `</div>` +
+        (SHOW_STAFF
+          ? `<div class="sd-q-stat">` +
+              `<div class="num">${e.length}<small>位</small></div>` +
+              `<div class="lbl">銷售顧問</div>` +
+            `</div>`
+          : "") +
         `<div class="sd-q-stat">` +
           `<div class="num">${s.region.label}</div>` +
           `<div class="lbl">所屬區域</div>` +

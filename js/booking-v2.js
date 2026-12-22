@@ -65,6 +65,8 @@
   const memberSkip = () => (MEMBER_EXCHANGE_READY || PREVIEW) && !state.memberExchangeFailed && !!(state.member && memberPhone(state.member));
   const BIRTHDAY_RE = /^生日/;
   const ANY_LABEL = "不指定店員(最快有空)";
+  /* 官網先不顯示門市人員(Louis 2026-12-22):只留「不指定店員」,客人只選項目。改回 false 就恢復選顧問 */
+  const HIDE_STAFF = true;
   /* 大學生專案用哪一個項目:目前是各店的「配鏡」(預約系統沒有學生專用項目) */
   /* 2026-11-12 起請 Louis 在每間店、每位人員加「學生配鏡」(60 分)。
      有「學生配鏡」就用它;那間店/那位人員還沒加的,退回用「配鏡」—— 不必等全部加完、也不必再改程式。 */
@@ -340,7 +342,7 @@
     }
     /* 學生模式沒有從門市頁帶顧問進來 → 自己讀(只為了照片,讀不到不影響預約) */
     const loadEmp = (async () => {
-      if (state.employees.length) return;
+      if (HIDE_STAFF || state.employees.length) return;
       try {
         const A = root.LohasApi && root.LohasApi.store, D = root.LohasStore && root.LohasStore.data;
         if (!A || !D) return;
@@ -351,6 +353,7 @@
     const [staff] = await Promise.all([api("GET", "/staff?" + q({ store: erp })), loadEmp]);
     if (state.pendingErp !== erp) return;
     state.staff = mergeStaff(staff || []);
+    if (HIDE_STAFF) { if (state.staff[0]) pickStaff(state.staff[0]); return; }
 
     /* 從某位顧問的「預約」進來 → 先選起來(項目仍要客人自己選)。
        用 staff-by-erp 換成預約系統的人員;換不到再退回姓名比對。 */
@@ -407,6 +410,7 @@
     if (state.bkStore && (state.bkStore.services || []).length) {
       list.push({ key: "any", any: true, name: "不指定店員", role: "(最快有空)", photo: "", honor: "", services: pick(state.bkStore.services) });
     }
+    if (HIDE_STAFF) list = list.filter(s => s.any);
     /* 活動模式:沒有那個項目的人約不了,不列出來 */
     if (P) list = list.filter(s => s.services.length);
     return list;
@@ -554,7 +558,7 @@
 
   function renderSteps() {
     if (state.done || state.mode === "mine") return "";
-    const steps = [state.preset ? "選門市與顧問" : "選顧問與項目", "選時段", "確認資料"];
+    const steps = [HIDE_STAFF ? (state.preset ? "選門市" : "選項目") : state.preset ? "選門市與顧問" : "選顧問與項目", "選時段", "確認資料"];
     return `<div class="bm-steps">` + steps.map((t, i) => {
       const n = i + 1;
       const cls = state.step === n ? "active" : state.step > n ? "done" : "";
@@ -625,9 +629,10 @@
   function renderStaffStep() {
     const P = state.preset;
     const storePick = P ? renderStorePick() : "";
-    if (P && !state.store) return storePick + `<div class="bk2-hint">先選門市,就會列出可以預約的顧問</div>`;
+    if (P && !state.store) return storePick + `<div class="bk2-hint">${HIDE_STAFF ? "先選門市,就會列出可以預約的項目" : "先選門市,就會列出可以預約的顧問"}</div>`;
     if (state.staffLoading) return storePick + stateBox(`<div class="spinner"></div>`, "載入顧問中…");
     if (!state.staff.length) return storePick + stateBox("", P ? esc(P.noStaff) : "這間門市尚未開放線上預約", "請選擇其他門市或致電門市預約");
+    if (HIDE_STAFF) return storePick + renderServices();
     const cards = state.staff.map(s => {
       const active = state.selStaff && state.selStaff.key === s.key;
       const photo = s.photo
