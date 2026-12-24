@@ -82,9 +82,9 @@
   const PRESETS = {
     student: {
       key: "student",
-      title: "大學生專案 · 線上預約", sub: "學生配鏡 $1700 起",
+      title: "大學生專案 · 線上預約", sub: "學生配鏡 0 元起",
       svcMatch: STUDENT_SVC, pickSvc: pickStudentSvc, label: STUDENT_LABEL, note: STUDENT_NOTE,
-      tipSvc: `<i class="fa-solid fa-graduation-cap"></i> 1700 元樂活配/2700 元任你配,到店請出示學生證或在學證明`,
+      tipSvc: `<i class="fa-solid fa-graduation-cap"></i> 助學專案 0 元/最速配 700 元/樂活配 1700 元/任你配 2700 元,到店請出示學生證或在學證明`,
       tipForm: `<i class="fa-solid fa-id-card"></i> 到店請出示學生證或在學證明,學生方案一人一生限本人使用一次`,
       doneExtra: `<br><b>到店請出示學生證或在學證明。</b>`,
       noStore: "目前沒有開放學生配鏡線上預約的門市",

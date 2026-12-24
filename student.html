@@ -15,14 +15,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- OpenAI Pixel(ChatGPT 廣告)。每頁只能一份 —— 安裝前會檢查 oaiq 是否已存在。 -->
 <script>!function(w,d,s,u){if(w.oaiq)return;if(w.__LOHAS_IN_APP){w.oaiq=function(){};return}var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"NjscxQ8XG8RS61Uqj5n6JA",debug:true});</script>
-  <title>大學生專案｜學生配鏡 $1700 起 · LOHAS 樂活眼鏡</title>
-  <meta name="description" content="LOHAS 樂活眼鏡學生方案:學生配鏡 $1700 起,提供 1700 元樂活配與 2700 元任你配兩種方案,隔年年年換新半價。憑學生證或在學證明,不限年齡。">
+  <title>大學生專案｜大學生 0 元配鏡 · LOHAS 樂活眼鏡</title>
+  <meta name="description" content="LOHAS 樂活眼鏡學生方案:助學專案 0 元(簡單生活鏡片+好事框或樂活經濟學)、最速配 700 元、樂活配 1700 元,隔年年年換新半價。憑學生證或在學證明,不限年齡。">
   <link rel="canonical" href="https://www.lohasglasses.com/student.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="大學生專案｜學生配鏡 $1700 起 · LOHAS 樂活眼鏡">
-  <meta property="og:description" content="1700 元樂活配、2700 元任你配,隔年年年換新半價。憑學生證或在學證明,不限年齡。">
+  <meta property="og:title" content="大學生專案｜大學生 0 元配鏡 · LOHAS 樂活眼鏡">
+  <meta property="og:description" content="助學專案 0 元、最速配 700 元、樂活配 1700 元,隔年年年換新半價。憑學生證或在學證明,不限年齡。">
   <meta property="og:url" content="https://www.lohasglasses.com/student.html">
-  <meta property="og:image" content="https://www.lohasglasses.com/images/student/hero-desktop.jpg">
+  <meta property="og:image" content="https://www.lohasglasses.com/images/student/hero-desktop-0.jpg">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="css/lohas-components.css">
   <link rel="stylesheet" href="css/booking-modal.css?v=20260525-1000">
   <link rel="stylesheet" href="css/booking-v2.css?v=20261112-storepick">
-  <link rel="stylesheet" href="css/student.css?v=20261112-minebtn">
+  <link rel="stylesheet" href="css/student.css?v=20261224-plans">
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
@@ -59,10 +59,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- 主視覺 -->
   <section class="st-hero">
-    <h1>大學生專案:學生配鏡 $1700 起</h1>
+    <h1>大學生專案:大學生 0 元配鏡</h1>
     <picture>
-      <source media="(max-width: 760px)" srcset="images/student/hero-mobile.jpg">
-      <img src="images/student/hero-desktop.jpg" alt="新學期換個新視野,學生配鏡 $1700 起" width="1110" height="400">
+      <source media="(max-width: 760px)" srcset="images/student/hero-mobile-0.jpg">
+      <img src="images/student/hero-desktop-0.jpg" alt="新學期換個新視野,大學生 0 元" width="2220" height="800">
     </picture>
   </section>
   <div class="st-cta-bar">
@@ -82,12 +82,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
-  <!-- 學生配鏡 $1700 起 -->
+  <!-- 學生配鏡 0 元起。方案 2026-12-24 異動;改價格時 js/booking-v2.js 的 PRESETS.student、
+       常見問題、<head> 的描述與主視覺圖要一起改 -->
   <section class="st-sec" id="plans">
     <div class="st-wrap">
       <div class="st-head">
         <div class="st-tag">打造屬於你的眼鏡</div><br>
-        <h2 class="st-title">學生配鏡<span class="st-big st-c-pink">$1700</span>起</h2>
+        <h2 class="st-title">學生配鏡<span class="st-big st-c-pink">0</span>元起</h2>
       </div>
       <div class="st-grid3">
         <div class="st-feature">
@@ -103,9 +104,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="st-feature-txt">獨家的雷刻技術</div>
         </div>
       </div>
+      <div class="st-grid3 st-prices">
+        <div class="st-price st-price--hot">
+          <h3>助學專案</h3>
+          <div class="st-price-num"><b>0</b>元</div>
+          <p>簡單生活鏡片<br>+ 好事框 或 樂活經濟學</p>
+        </div>
+        <div class="st-price">
+          <h3>最速配</h3>
+          <div class="st-price-num"><b>700</b>元</div>
+          <p>簡單生活鏡片<br>+ 任選框</p>
+        </div>
+        <div class="st-price">
+          <h3>樂活配</h3>
+          <div class="st-price-num"><b>1700</b>元</div>
+          <p>陽光有氧鏡片</p>
+        </div>
+      </div>
       <div class="st-plans">
-        根據不同的生活習慣、度數需求、鏡片需求<br>
-        為您提供<span class="st-plan-chip">1700 元樂活配</span>與<span class="st-plan-chip">2700 元任你配</span>2 種方案<br>
+        根據不同的生活習慣、度數需求、鏡片需求,另有<span class="st-plan-chip">2700 元任你配</span><br>
         隔年再享<u>年年換新方案</u><b class="st-c-blue">半價</b>優惠
       </div>
     </div>
@@ -308,7 +325,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </details>
         <details>
           <summary>有哪些方案可以選?</summary>
-          <div>依照你的生活習慣、度數與鏡片需求,提供「1700 元樂活配」與「2700 元任你配」兩種方案;隔年再享年年換新方案半價優惠。</div>
+          <div>依照你的生活習慣、度數與鏡片需求,提供四種方案:<br>・助學專案 0 元:簡單生活鏡片+好事框或樂活經濟學<br>・最速配 700 元:簡單生活鏡片+任選框<br>・樂活配 1700 元:陽光有氧鏡片<br>・任你配 2700 元<br>隔年再享年年換新方案半價優惠。</div>
         </details>
         <details>
           <summary>可以和其他優惠一起使用嗎?</summary>
@@ -350,7 +367,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="js/store-data.js?v=20261021-dadun"></script>
 <!-- 提示/確認框(取代原生 alert/confirm),會自動載入 css/lohas-ui.css,必須在用到它的 JS 之前 -->
 <script src="js/lohas-ui.js?v=20261123-uifile"></script>
-<script src="js/booking-v2.js?v=20261222-nostaff"></script>
+<script src="js/booking-v2.js?v=20261224-student0"></script>
 <script>
   /* 「立即報名」→ 預約彈窗(學生模式);「預約查詢／取消」→ 我的預約。
      booking-v2.js 沒載到時照 href 走(報名退回門市據點頁)。 */

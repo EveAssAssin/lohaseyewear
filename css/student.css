@@ -127,6 +127,19 @@
   font-size: 18px; letter-spacing: 3px; line-height: 1.7;
 }
 
+/* 方案價格卡(2026-12-24) */
+.st-prices { margin-top: 28px; }
+.st-price {
+  border: 2px solid var(--st-blue-line); border-radius: 16px; background: #fff;
+  padding: 26px 16px 28px; text-align: center;
+}
+.st-price h3 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 4px; }
+.st-price-num { margin: 6px 0 12px; font-size: 22px; font-weight: 900; color: var(--st-blue); }
+.st-price-num b { font-size: 64px; line-height: 1.1; margin-right: 6px; }
+.st-price p { margin: 0; font-size: 18px; letter-spacing: 1px; line-height: 1.8; color: var(--st-sub); }
+.st-price--hot { border-color: var(--st-pink-deep); background: var(--st-pink-soft); }
+.st-price--hot .st-price-num { color: var(--st-pink-deep); }
+
 .st-plans {
   margin-top: 28px;
   border: 2px solid var(--st-blue-line); border-radius: 16px;
