@@ -940,7 +940,7 @@ check (store_erpid is not null or created_at < '2026-09-14 12:00:00+08')
   🚨 樂活 App 內不記也不送(Apple 5.1.2(i));網址只留 `erpid` / `id` 參數 —— 商城取貨會把姓名電話放在網址上。
   每一步送 `booking_step`(`1_store`~`6_confirm`),**不帶任何姓名電話**;沒選的 `service` 要明確給 `undefined`,省略的話 GTM 會沿用舊值。
 - **學生方案 2026-12-24 異動**:助學專案 0 元(簡單生活+好事框或樂活經濟學)、最速配 700(簡單生活+任選框)、樂活配 1700(陽光有氧鏡片);
-  任你配 2700 使用者沒提到,先保留。改價格要一起改四處:`student.html`(方案卡、常見問題、head)、`booking-v2.js` 的 `PRESETS.student`、主視覺 `images/student/hero-*-0.jpg`(字壓在圖上)。
+  任你配 2700 已取消,不再顯示(使用者 2026-12-24)。改價格要一起改四處:`student.html`(方案卡、常見問題、head)、`booking-v2.js` 的 `PRESETS.student`、主視覺 `images/student/hero-*-0.jpg`(字壓在圖上)。
 - 「我的預約」`open({ mine: true })`:手機驗證後列出預約、可取消(`/mine`、`/bookings/{id}/cancel`)。
   學生頁的「預約查詢／取消」與預約完成畫面的「我的預約」都開這個。
 
