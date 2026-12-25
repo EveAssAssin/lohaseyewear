@@ -141,6 +141,8 @@
         col('適合臉型', it.face) + col('推薦場合', it.scene) + col('常見材質', it.material) +
       '</div>' +
 
+      // 商城沒有對應分類的款式，整區不顯示（不然會剩下「0 款」的空區塊）
+      (prods.length ?
       '<section class="fd-prod">' +
         '<div class="fd-sec-head"><h2>對應樂活商品</h2>' +
         '<span class="fd-sec-n">' + prods.length + ' 款</span></div>' +
@@ -156,7 +158,7 @@
               '</span></a>';
           }).join('') +
         '</div>' +
-      '</section>' +
+      '</section>' : '') +
 
       (siblings.length ?
       '<section class="fd-more">' +

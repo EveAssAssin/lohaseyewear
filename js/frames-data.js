@@ -85,7 +85,8 @@ const FRAME_GROUPS = [
 /* ---------- 3. 鏡框分類資料 ----------
    icon: 純 SVG 線稿（不依賴圖檔）
    face / scene / material: 知識欄位
-   products: 對應商品（靜態佔位，待 ERP API 接入） */
+   products: 對應商品（靜態佔位，待 ERP API 接入）
+             商城沒有對應分類的留空陣列，frame.html 會整區不顯示 */
 const FRAME_ITEMS = [
   /* ===== 材質 × 形狀 ===== */
   { code:'mat-combo-round', group:'mat', name:'複合材質 · 圓框', en:'Combo Round',
@@ -299,21 +300,21 @@ const FRAME_ITEMS = [
     tag:'高性價比', icon:'square',
     face:['各種臉型'], scene:['日常穿搭','學生首購'],
     material:['TR-90','板材'],
-    products:[{name:'樂活經濟學',series:'風格系列',tag:'入門・高性價比',url:'https://www.lohaseyewear.com/product/list/430'}] },
+    products:[] },
 
   { code:'style-brand', group:'style', name:'品牌框', en:'Brand Frames',
     desc:'國際品牌授權框型，設計語言與品牌識別完整呈現。',
     tag:'品牌授權', icon:'square-thin',
     face:['各種臉型'], scene:['正式場合','送禮'],
     material:['依品牌而異'],
-    products:[{name:'品牌框',series:'品牌系列',tag:'國際品牌',url:'https://www.lohaseyewear.com/product/list/429'}] },
+    products:[] },
 
   { code:'style-gothic', group:'style', name:'Gothic', en:'Gothic',
     desc:'哥德風格框型，深色調與硬派輪廓，個性強烈。',
     tag:'哥德個性', icon:'square',
     face:['橢圓臉','長形臉'], scene:['個性穿搭','拍照造型'],
     material:['板材（Acetate）','金屬'],
-    products:[{name:'Gothic',series:'風格系列',tag:'個性・板材',url:'https://www.lohaseyewear.com/product/list/566'}] },
+    products:[] },
 
   /* ===== 太陽眼鏡 ===== */
   { code:'sun-men', group:'sun', name:'太陽眼鏡｜型男', en:'Sunglasses for Men',
@@ -321,35 +322,35 @@ const FRAME_ITEMS = [
     tag:'型男首選', icon:'sun-square',
     face:['橢圓臉','圓臉'], scene:['戶外出遊','駕車'],
     material:['板材','金屬'],
-    products:[{name:'太陽眼鏡｜型男',series:'太陽眼鏡',tag:'各式・深色鏡片',url:'https://www.lohaseyewear.com/product/list/126'}] },
+    products:[{name:'太陽眼鏡｜型男',series:'太陽眼鏡',tag:'各式・深色鏡片',url:'https://www.lohaseyewear.com/product/list/41'}] },
 
   { code:'sun-women', group:'sun', name:'太陽眼鏡｜仕女', en:'Sunglasses for Women',
     desc:'柔和框型與時尚配色，兼顧防曬與造型的女性款。',
     tag:'時尚仕女', icon:'sun-round',
     face:['方形臉','菱形臉'], scene:['戶外出遊','度假'],
     material:['板材','金屬'],
-    products:[{name:'太陽眼鏡｜仕女',series:'太陽眼鏡',tag:'各式・時尚配色',url:'https://www.lohaseyewear.com/product/list/127'}] },
+    products:[{name:'太陽眼鏡｜仕女',series:'太陽眼鏡',tag:'各式・時尚配色',url:'https://www.lohaseyewear.com/product/list/40'}] },
 
   { code:'sun-clip', group:'sun', name:'太陽眼鏡｜套鏡', en:'Clip-on Sunglasses',
     desc:'夾式／磁吸套鏡，直接扣在原有近視框上，一副兩用不用換。',
     tag:'近視族適用', icon:'sun-clip',
     face:['依原框而定'], scene:['戶外出遊','駕車','通勤'],
     material:['金屬夾具','偏光鏡片'],
-    products:[{name:'太陽眼鏡｜套鏡',series:'太陽眼鏡',tag:'夾式・磁吸',url:'https://www.lohaseyewear.com/product/list/427'}] },
+    products:[{name:'太陽眼鏡',series:'太陽眼鏡',tag:'全部款式',url:'https://www.lohaseyewear.com/product/list/37'}] },
 
   { code:'sun-sport', group:'sun', name:'太陽眼鏡｜運動', en:'Sport Sunglasses',
     desc:'包覆式運動框，貼合臉型不易滑落，搭配防眩光鏡片。',
     tag:'運動機能', icon:'sun-sport',
     face:['各種臉型'], scene:['跑步騎行','球類運動','登山'],
     material:['TR-90','PC 鏡片'],
-    products:[{name:'太陽眼鏡｜運動',series:'太陽眼鏡',tag:'包覆・防眩光',url:'https://www.lohaseyewear.com/product/list/428'}] },
+    products:[{name:'太陽眼鏡｜運動',series:'太陽眼鏡',tag:'包覆・防眩光',url:'https://www.lohaseyewear.com/product/list/38'}] },
 
   { code:'sun-kids', group:'sun', name:'兒童太陽眼鏡', en:'Kids Sunglasses',
     desc:'兒童專用太陽眼鏡，輕量安全材質，保護發育中的眼睛。',
     tag:'兒童專用', icon:'sun-round',
     face:['兒童臉型'], scene:['戶外活動','海邊','旅遊'],
     material:['TR-90','矽膠鼻墊'],
-    products:[{name:'兒童太陽眼鏡',series:'太陽眼鏡',tag:'兒童・輕量安全',url:'https://www.lohaseyewear.com/product/list/454'}] },
+    products:[{name:'太陽眼鏡',series:'太陽眼鏡',tag:'全部款式',url:'https://www.lohaseyewear.com/product/list/37'}] },
 
   /* ===== 功能 / 族群 ===== */
   { code:'func-browline', group:'func', name:'眉框眼鏡', en:'Browline',
@@ -364,7 +365,7 @@ const FRAME_ITEMS = [
     tag:'穩固耐用', icon:'square',
     face:['各種臉型'], scene:['商務辦公','正式會議'],
     material:['金屬','板材','複合材質'],
-    products:[{name:'商務全框',series:'光學眼鏡',tag:'全框・商務',url:'https://www.lohaseyewear.com/product/list/420'}] },
+    products:[] },
 
   { code:'func-business', group:'func', name:'商務眼鏡', en:'Business Frames',
     desc:'商務場合適用的低調框型，深色系與細金屬為主。',
@@ -378,21 +379,21 @@ const FRAME_ITEMS = [
     tag:'安全首選', icon:'round-pad',
     face:['兒童臉型'], scene:['上學','戶外活動'],
     material:['TR-90','矽膠鼻墊'],
-    products:[{name:'兒童眼鏡',series:'光學眼鏡',tag:'兒童・TR-90',url:'https://www.lohaseyewear.com/product/list/421'}] },
+    products:[] },
 
   { code:'func-largesize', group:'func', name:'特殊尺碼眼鏡', en:'Large / Special Size',
     desc:'加大或加小尺碼框型，為臉寬較寬或較窄者提供合適選擇。',
     tag:'加大加小', icon:'rect-thin',
     face:['臉寬偏寬','臉寬偏窄'], scene:['日常穿搭','辦公商務'],
     material:['板材','金屬','TR-90'],
-    products:[{name:'特殊尺碼眼鏡',series:'光學眼鏡',tag:'加大・加小',url:'https://www.lohaseyewear.com/product/list/422'}] },
+    products:[] },
 
   { code:'func-special', group:'func', name:'特殊眼鏡', en:'Special Purpose',
     desc:'各式特殊用途框型，如老花、防藍光、工作護目等需求。',
     tag:'特殊用途', icon:'square-thin',
     face:['各種臉型'], scene:['閱讀','電腦工作','特殊職業'],
     material:['依用途而異'],
-    products:[{name:'特殊眼鏡',series:'光學眼鏡',tag:'各式・特殊用途',url:'https://www.lohaseyewear.com/product/list/423'}] },
+    products:[] },
 
   { code:'func-doublebridge', group:'func', name:'雙槓眼鏡', en:'Double Bridge',
     desc:'鼻樑上方多一道橫槓的雙橋設計，立體層次與歐美復古感。',
@@ -406,7 +407,7 @@ const FRAME_ITEMS = [
     tag:'超輕量', icon:'rimless',
     face:['商務型男','中高齡','淡妝偏好'], scene:['正式會議','商務談判'],
     material:['純鈦','β-鈦'],
-    products:[{name:'無邊框眼鏡',series:'光學眼鏡',tag:'無框・純鈦',url:'https://www.lohaseyewear.com/product/list/474'}] },
+    products:[] },
 ];
 
 /* ---------- 4. SVG 線稿圖庫 ---------- */
