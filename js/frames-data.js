@@ -250,7 +250,7 @@ const FRAME_ITEMS = [
     tag:'街頭厚框', icon:'square',
     face:['橢圓臉','長形臉'], scene:['個性穿搭','街頭風格'],
     material:['板材（Acetate）'],
-    products:[{name:'THE BLOCK',series:'風格系列',tag:'粗框・板材',url:'https://www.lohaseyewear.com/product/list/116'}] },
+    products:[{name:'THE BLOCK',series:'風格系列',tag:'粗框・板材',url:'https://www.lohaseyewear.com/product/list/57'}] },
 
   { code:'style-bronx', group:'style', name:'BRONX｜嘻哈眼鏡', en:'BRONX',
     desc:'取材紐約街頭嘻哈文化，大膽輪廓與粗框比例。',
@@ -271,7 +271,7 @@ const FRAME_ITEMS = [
     tag:'簡約現代', icon:'square-thin',
     face:['各種臉型'], scene:['日常穿搭','辦公商務'],
     material:['金屬','複合材質'],
-    products:[{name:'MORRI',series:'風格系列',tag:'簡約・複合',url:'https://www.lohaseyewear.com/product/list/113'}] },
+    products:[{name:'MORRI',series:'風格系列',tag:'簡約・複合',url:'https://www.lohaseyewear.com/product/list/7'}] },
 
   { code:'style-young', group:'style', name:'YOUNG｜輕熟款', en:'YOUNG',
     desc:'介於學生與職場之間的輕熟比例，日常好搭不出錯。',
@@ -292,7 +292,7 @@ const FRAME_ITEMS = [
     tag:'琥珀溫潤', icon:'round',
     face:['方形臉','長形臉'], scene:['日常休閒','文青藝文'],
     material:['板材（Acetate）'],
-    products:[{name:'Oloroso',series:'風格系列',tag:'圓框・板材',url:'https://www.lohaseyewear.com/product/list/119'}] },
+    products:[{name:'Oloroso',series:'風格系列',tag:'圓框・板材',url:'https://www.lohaseyewear.com/product/list/52'}] },
 
   { code:'style-economy', group:'style', name:'樂活經濟學', en:'LOHAS Economy',
     desc:'高性價比入門系列，兼顧品質與預算的實用選擇。',
@@ -476,9 +476,8 @@ function frameMatches(item, mode, key) {
     var list = item.face || [];
     // 「各種臉型」為通用款，任何臉型都適合
     if (list.some(function (v) { return v.indexOf('各種臉型') > -1; })) return true;
-    return list.some(function (v) {
-      return f.match.some(function (m) { return v.indexOf(m) > -1; });
-    });
+    // 臉型要「完全相同」才算：用包含比對的話，「橢圓臉」會被當成「圓臉」
+    return list.some(function (v) { return f.match.indexOf(v) > -1; });
   }
 
   if (mode === 'material') {
