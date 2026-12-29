@@ -264,7 +264,7 @@
           '<h1>樂活 客製' + esc2(PRODUCT[d.product || 'cloth'] || '眼鏡布') + '</h1>' +
           '<div class="hr"></div>' +
           (d.variant ? '<div>顏　　色　<span class="big">' + esc2(d.variant) + '</span></div>' : '') +
-          (d.order_no ? '<div>商城訂單　' + esc2(d.order_no) + '</div>' : '') +
+          (d.order_no ? '<div>' + orderLabel(d.order_no) + '　' + esc2(d.order_no) + '</div>' : '') +
           '<div>取貨門市　<span class="big">' + esc2(d.store_name || '未指定') + '</span></div>' +
           '<div>客　　人　<span class="big">' + esc2(d.member_name || '（未提供）') + '</span></div>' +
           '<div>會員編號　' + esc2(d.erpid || '—') + '</div>' +
@@ -366,6 +366,10 @@
 
   /* ---------- 呈現 ---------- */
 
+  /* 鏡你所想的 order_no 是 ERP 訂單編號(88 開頭,2026-12-29 起印在卡片上);
+     眼鏡盒、付費眼鏡布的是商城訂單編號。 */
+  function orderLabel(no) { return /^88\d{8}$/.test(String(no)) ? 'ERP 訂單' : '商城訂單'; }
+
   function cardHtml(it) {
     var who = it.erpid ? '會員 ' + esc(it.erpid) : '（官網註冊會員）';
     return '' +
@@ -439,6 +443,11 @@
                 '</label>') +
           '</div>' +
           '<div class="lab-meta">位置:<b>' + esc(placeText(it.placement, it.product)) + '</b></div>' +
+          (isLens(it)
+            ? '<div class="lab-meta">' + (it.order_no
+                ? orderLabel(it.order_no) + ' <b style="font-size:16px">' + esc(it.order_no) + '</b>'
+                : 'ERP 訂單 <b>(還沒有單號)</b>') + '</div>'
+            : '') +
           '<div class="lab-meta">' + who + '　·　' + esc(fmtTime(it.created_at)) +
             /* 短碼(2026-10-15):DXF 檔名就是用它,也和製作單上印的一樣 ——
                下載資料夾裡的檔案要靠它對回這張卡。 */
